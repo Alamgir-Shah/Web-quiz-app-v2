@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C++ Programming Quiz System - Group 7</title>
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --card-bg: #1e293b;
+            --card-border: #334155;
+            --cyan: #38bdf8;
+            --yellow: #facc15;
+            --green: #4ade80;
+            --red: #f87171;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 760px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .header-box {
+            text-align: center;
+            border-bottom: 2px solid var(--card-border);
+            padding-bottom: 18px;
+            margin-bottom: 25px;
+        }
+
+        .header-box h1 {
+            color: var(--yellow);
+            font-size: 1.75rem;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .header-box p {
+            color: var(--green);
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.25s ease-in-out;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .menu-grid {
+            display: grid;
+            gap: 14px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px 20px;
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            background: #0f172a;
+            color: var(--text-main);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .btn:hover {
+            border-color: var(--cyan);
+            background: #172554;
+            transform: translateY(-2px);
+        }
+
+        .btn span.num {
+            color: var(--yellow);
+            font-weight: 700;
+            min-width: 24px;
+        }
+
+        .btn-danger {
+            border-color: rgba(248, 113, 113, 0.3);
+        }
+
+        .btn-danger span.num {
+            color: var(--red);
+        }
+
+        .btn-danger:hover {
+            border-color: var(--red);
+            background: rgba(248, 113, 113, 0.12);
+        }
+
+        .btn-primary {
+            background: var(--cyan);
+            color: #0f172a;
+            justify-content: center;
+            text-align: center;
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background: #7dd3fc;
+            color: #0f172a;
+        }
+
+        .btn-success {
+            background: var(--green);
+            color: #0f172a;
+            justify-content: center;
+            text-align: center;
+            border: none;
+        }
+
+        .btn-success:hover {
+            background: #86efac;
+        }
+
+        .btn-sm {
+            padding: 7px 12px;
+            font-size: 0.85rem;
+            width: auto;
+            display: inline-flex;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            color: var(--cyan);
+            font-weight: 600;
+            font-size: 0.92rem;
+        }
+
+        input[type="text"],
+        input[type="password"],
+        select {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--card-border);
+            background: #0f172a;
+            color: var(--text-main);
+            font-size: 1rem;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--cyan);
+        }
+
+        .alert {
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 0.92rem;
+            font-weight: 500;
+            display: none;
+        }
+
+        .alert-error {
+            background: rgba(248, 113, 113, 0.15);
+            border: 1px solid var(--red);
+            color: var(--red);
+        }
+
+        .alert-success {
+            background: rgba(74, 222, 128, 0.15);
+            border: 1px solid var(--green);
+            color: var(--green);
+        }
+
+        .alert-warning {
+            background: rgba(250, 204, 21, 0.15);
+            border: 1px solid var(--yellow);
+            color: var(--yellow);
+        }
+
+        .quiz-top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #0f172a;
+            padding: 12px 18px;
+            border-radius: 10px;
+            border: 1px solid var(--card-border);
+            margin-bottom: 15px;
+        }
+
+        .timer-wrapper {
+            margin-bottom: 20px;
+        }
+
+        .timer-text {
+            text-align: center;
+            font-weight: 700;
+            margin-bottom: 6px;
+            font-size: 1rem;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 14px;
+            background: #0f172a;
+            border-radius: 999px;
+            overflow: hidden;
+            border: 1px solid var(--card-border);
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 100%;
+            background: var(--green);
+            transition: width 0.2s linear, background-color 0.3s ease;
+        }
+
+        .question-card {
+            background: #0f172a;
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 18px;
+        }
+
+        .question-text {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 18px;
+            line-height: 1.5;
+        }
+
+        .options-list {
+            display: grid;
+            gap: 10px;
+        }
+
+        .option-btn {
+            padding: 13px 16px;
+            border-radius: 8px;
+            border: 1px solid var(--card-border);
+            background: var(--card-bg);
+            color: var(--text-main);
+            text-align: left;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            gap: 12px;
+            transition: 0.15s;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--cyan);
+            background: #1e3a8a;
+        }
+
+        .option-btn .opt-letter {
+            color: var(--cyan);
+            font-weight: 700;
+        }
+
+        .option-btn.correct-ans {
+            background: rgba(74, 222, 128, 0.2);
+            border-color: var(--green);
+            color: var(--green);
+        }
+
+        .option-btn.wrong-ans {
+            background: rgba(248, 113, 113, 0.2);
+            border-color: var(--red);
+            color: var(--red);
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #0f172a;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 12px 14px;
+            border: 1px solid var(--card-border);
+            text-align: left;
+        }
+
+        th {
+            color: var(--cyan);
+            background: #162032;
+        }
+
+        .q-item-box {
+            background: #0f172a;
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 12px;
+        }
+
+        .q-item-box h4 {
+            color: var(--yellow);
+            margin-bottom: 8px;
+        }
+
+        .q-item-opts {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            font-size: 0.92rem;
+            margin-bottom: 8px;
+        }
+
+        .badge-correct {
+            color: var(--green);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 600px) {
+            .container { padding: 20px; }
+            .q-item-opts { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-box">
+        <h1>WELCOME TO C++ QUIZ SYSTEM</h1>
+        <p>Group 7 - Programming Fundamentals (Leader: Alamgir Shah)</p>
+    </div>
+
+    <!-- 1. MAIN MENU SCREEN -->
+    <div id="screen-main" class="screen active">
+        <div class="menu-grid">
+            <button class="btn" onclick="openSubjectSelect('quiz')">
+                <span class="num">1.</span> Start Quiz
+            </button>
+            <button class="btn" onclick="openHighScores()">
+                <span class="num">2.</span> View High Scores
+            </button>
+            <button class="btn" onclick="openAdminLogin()">
+                <span class="num">3.</span> Admin Panel (Manage Questions)
+            </button>
+            <button class="btn btn-danger" onclick="exitSystem()">
+                <span class="num">4.</span> Exit
+            </button>
+        </div>
+    </div>
+
+    <!-- 2. SUBJECT SELECTION SCREEN -->
+    <div id="screen-subject" class="screen">
+        <h3 style="color: var(--cyan); margin-bottom: 15px;" id="subject-screen-title">SELECT SUBJECT</h3>
+        <div id="student-name-box" class="form-group" style="display:none;">
+            <label for="student-name">Enter Your Name:</label>
+            <input type="text" id="student-name" placeholder="e.g. Alamgir Shah">
+        </div>
+        <div id="subject-alert" class="alert alert-error"></div>
+        <div class="menu-grid" id="subject-buttons-list"></div>
+    </div>
+
+    <!-- 3. QUIZ ENGINE SCREEN -->
+    <div id="screen-quiz" class="screen">
+        <div class="quiz-top-bar">
+            <span id="quiz-subject-title" style="color: var(--cyan); font-weight: 700;">SUBJECT</span>
+            <span id="quiz-q-counter" style="color: var(--yellow); font-weight: 700;">Question 1 of 4</span>
+        </div>
+
+        <div class="timer-wrapper">
+            <div id="timer-label" class="timer-text" style="color: var(--green);">[ Time Left: 45s ]</div>
+            <div class="progress-track">
+                <div id="timer-bar" class="progress-fill"></div>
+            </div>
+        </div>
+
+        <div class="question-card">
+            <div id="quiz-question-text" class="question-text">Question goes here...</div>
+            <div id="quiz-options-container" class="options-list"></div>
+        </div>
+
+        <div id="quiz-feedback" class="alert"></div>
+    </div>
+
+    <!-- 4. QUIZ SUBMISSION CONFIRMATION SCREEN -->
+    <div id="screen-submit" class="screen">
+        <div class="question-card" style="text-align: center;">
+            <h3 style="color: var(--yellow); margin-bottom: 10px;">All Questions Completed!</h3>
+            <p style="color: var(--text-muted); margin-bottom: 20px;">
+                Click below to submit your quiz and generate your official Performance Result Card.
+            </p>
+            <button class="btn btn-success" onclick="finalizeAndShowResult()">
+                Submit Quiz &amp; View Results
+            </button>
+        </div>
+    </div>
+
+    <!-- 5. RESULT CARD SCREEN -->
+    <div id="screen-result" class="screen">
+        <h3 style="color: var(--yellow); text-align: center; margin-bottom: 15px;">
+            -- QUIZ RESULT CARD (STUDENT PERFORMANCE REPORT) --
+        </h3>
+        <div class="table-wrap">
+            <table>
+                <tbody>
+                    <tr><th>Student Name</th><td id="res-name"></td></tr>
+                    <tr><th>Subject</th><td id="res-subject"></td></tr>
+                    <tr><th>Total Marks</th><td id="res-marks"></td></tr>
+                    <tr><th>Percentage</th><td id="res-percent"></td></tr>
+                    <tr><th>Grade</th><td id="res-grade" style="color: var(--yellow); font-weight: 700;"></td></tr>
+                    <tr><th>Status</th><td id="res-status" style="font-weight: 700;"></td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="alert alert-success" style="display: block;">
+            [+] Score saved to High Scores leaderboard!
+        </div>
+        <button class="btn btn-primary" onclick="showScreen('screen-main')">Back to Main Menu</button>
+    </div>
+
+    <!-- 6. HIGH SCORES SCREEN -->
+    <div id="screen-scores" class="screen">
+        <div class="flex-between" style="margin-bottom: 15px;">
+            <h3 style="color: var(--yellow);">HIGH SCORES RECORD</h3>
+            <button class="btn btn-danger btn-sm" onclick="clearHighScores()">Clear Records</button>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Subject</th>
+                        <th>Marks</th>
+                        <th>Percent</th>
+                        <th>Grade</th>
+                    </tr>
+                </thead>
+                <tbody id="scores-tbody"></tbody>
+            </table>
+        </div>
+        <button class="btn btn-danger" onclick="showScreen('screen-main')">
+            <span class="num">0.</span> Back to Main Menu
+        </button>
+    </div>
+
+    <!-- 7. ADMIN LOGIN SCREEN -->
+    <div id="screen-admin-login" class="screen">
+        <h3 style="color: var(--cyan); margin-bottom: 15px;">ADMIN AUTHENTICATION</h3>
+        <div id="login-alert" class="alert alert-error"></div>
+        <div class="form-group">
+            <label for="admin-pass-input">Enter Admin Password:</label>
+            <input type="password" id="admin-pass-input" placeholder="Enter password..." onkeydown="if(event.key==='Enter') verifyAdminLogin(event)">
+        </div>
+        <div style="display: grid; gap: 10px;">
+            <button class="btn btn-primary" onclick="verifyAdminLogin(event)">Login to Admin Panel</button>
+            <button class="btn btn-danger" onclick="showScreen('screen-main')">
+                <span class="num">0.</span> Back to Main Menu
+            </button>
+        </div>
+    </div>
+
+    <!-- 8. ADMIN PANEL MENU -->
+    <div id="screen-admin-panel" class="screen">
+        <h3 style="color: var(--cyan); margin-bottom: 15px;">ADMIN PANEL - MANAGE QUIZ</h3>
+        <div class="menu-grid">
+            <button class="btn" onclick="openSubjectSelect('admin-add')">
+                <span class="num">1.</span> Add New Question
+            </button>
+            <button class="btn" onclick="openSubjectSelect('admin-view')">
+                <span class="num">2.</span> View All Saved Questions
+            </button>
+            <button class="btn" onclick="openSubjectSelect('admin-delete')">
+                <span class="num">3.</span> Delete / Remove Question
+            </button>
+            <button class="btn btn-danger" onclick="showScreen('screen-main')">
+                <span class="num">0.</span> Back to Main Menu
+            </button>
+        </div>
+    </div>
+
+    <!-- 9. ADD NEW QUESTION SCREEN -->
+    <div id="screen-admin-add" class="screen">
+        <h3 id="add-q-header" style="color: var(--yellow); margin-bottom: 15px;">ADD NEW QUESTION</h3>
+        <div id="add-q-alert" class="alert"></div>
+
+        <div class="form-group">
+            <label>Question Statement:</label>
+            <input type="text" id="new-q-text" placeholder="Enter question statement...">
+        </div>
+        <div class="form-group">
+            <label>Option A:</label>
+            <input type="text" id="new-opt-a" placeholder="Option A">
+        </div>
+        <div class="form-group">
+            <label>Option B:</label>
+            <input type="text" id="new-opt-b" placeholder="Option B">
+        </div>
+        <div class="form-group">
+            <label>Option C:</label>
+            <input type="text" id="new-opt-c" placeholder="Option C">
+        </div>
+        <div class="form-group">
+            <label>Option D:</label>
+            <input type="text" id="new-opt-d" placeholder="Option D">
+        </div>
+        <div class="form-group">
+            <label>Correct Option (A/B/C/D):</label>
+            <select id="new-correct">
+                <option value="">-- Select Correct Option --</option>
+                <option value="A">A</option>
+                <option value="B">B</option>
+                <option value="C">C</option>
+                <option value="D">D</option>
+            </select>
+        </div>
+
+        <div style="display: grid; gap: 10px;">
+            <button class="btn btn-success" onclick="saveNewQuestion()">Save Question</button>
+            <button class="btn btn-danger" onclick="showScreen('screen-admin-panel')">
+                <span class="num">0.</span> Cancel / Back to Admin Panel
+            </button>
+        </div>
+    </div>
+
+    <!-- 10. VIEW SAVED QUESTIONS SCREEN -->
+    <div id="screen-admin-view" class="screen">
+        <h3 id="view-q-header" style="color: var(--cyan); margin-bottom: 12px;">VIEW QUESTIONS</h3>
+
+        <div style="display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap;">
+            <button class="btn btn-sm" id="tab-default" onclick="renderViewQuestions('default')">
+                <span class="num">1.</span> System Default (Built-in Bank)
+            </button>
+            <button class="btn btn-sm" id="tab-custom" onclick="renderViewQuestions('custom')">
+                <span class="num">2.</span> Admin Added (Custom Bank)
+            </button>
+        </div>
+
+        <div id="view-q-alert" class="alert"></div>
+        <div id="view-q-container"></div>
+
+        <button class="btn btn-danger" style="margin-top: 15px;" onclick="openSubjectSelect('admin-view')">
+            <span class="num">0.</span> Back to Subject Selection
+        </button>
+    </div>
+
+    <!-- 11. EDIT QUESTION SCREEN -->
+    <div id="screen-admin-edit" class="screen">
+        <h3 style="color: var(--yellow); margin-bottom: 15px;">EDIT CUSTOM QUESTION</h3>
+        <div id="edit-q-alert" class="alert alert-error"></div>
+
+        <div class="form-group">
+            <label>Question Statement:</label>
+            <input type="text" id="edit-q-text">
+        </div>
+        <div class="form-group">
+            <label>Option A:</label>
+            <input type="text" id="edit-opt-a">
+        </div>
+        <div class="form-group">
+            <label>Option B:</label>
+            <input type="text" id="edit-opt-b">
+        </div>
+        <div class="form-group">
+            <label>Option C:</label>
+            <input type="text" id="edit-opt-c">
+        </div>
+        <div class="form-group">
+            <label>Option D:</label>
+            <input type="text" id="edit-opt-d">
+        </div>
+        <div class="form-group">
+            <label>Correct Option:</label>
+            <select id="edit-correct">
+                <option value="A">A</option>
+                <option value="B">B</option>
+                <option value="C">C</option>
+                <option value="D">D</option>
+            </select>
+        </div>
+
+        <div style="display: grid; gap: 10px;">
+            <button class="btn btn-success" onclick="updateCustomQuestion()">Update Question</button>
+            <button class="btn btn-danger" onclick="backToCustomView()">Cancel</button>
+        </div>
+    </div>
+
+    <!-- 12. DELETE QUESTION SCREEN -->
+    <div id="screen-admin-delete" class="screen">
+        <div class="flex-between" style="margin-bottom: 15px;">
+            <h3 id="del-q-header" style="color: var(--red);">DELETE QUESTIONS</h3>
+            <button id="btn-delete-all" class="btn btn-danger btn-sm" onclick="deleteAllSubjectQuestions()">Delete All in Subject</button>
+        </div>
+        <div id="del-q-alert" class="alert"></div>
+        <div id="del-q-container"></div>
+
+        <button class="btn btn-danger" style="margin-top: 15px;" onclick="showScreen('screen-admin-panel')">
+            <span class="num">0.</span> Back to Admin Panel
+        </button>
+    </div>
+</div>
+
+<script>
+    // 1. BUILT-IN SYSTEM DEFAULT QUESTIONS (Read-Only Bank)
+    const DEFAULT_QUESTIONS = {
+        "C++ Programming": [
+            { subject: "C++ Programming", text: "Which language is used to build this Quiz System?", optA: "Python", optB: "C++", optC: "Java", optD: "HTML", correct: "B" },
+            { subject: "C++ Programming", text: "Which symbol is used to end a statement in C++?", optA: ".", optB: ":", optC: ";", optD: ",", correct: "C" },
+            { subject: "C++ Programming", text: "Which header file is required for cout and cin?", optA: "<math.h>", optB: "<string>", optC: "<iostream>", optD: "<stdio.h>", correct: "C" },
+            { subject: "C++ Programming", text: "Which data type stores whole numbers in C++?", optA: "float", optB: "char", optC: "int", optD: "bool", correct: "C" }
+        ],
+        "Computer Fundamentals": [
+            { subject: "Computer Fundamentals", text: "What is known as the brain of the computer?", optA: "Monitor", optB: "CPU", optC: "Keyboard", optD: "Mouse", correct: "B" },
+            { subject: "Computer Fundamentals", text: "Which memory is temporary (volatile)?", optA: "ROM", optB: "Hard Disk", optC: "RAM", optD: "USB", correct: "C" },
+            { subject: "Computer Fundamentals", text: "1 Byte is equal to how many bits?", optA: "4 bits", optB: "8 bits", optC: "16 bits", optD: "32 bits", correct: "B" },
+            { subject: "Computer Fundamentals", text: "Which of the following is an input device?", optA: "Printer", optB: "Speaker", optC: "Monitor", optD: "Scanner", correct: "D" }
+        ],
+        "Artificial Intelligence": [
+            { subject: "Artificial Intelligence", text: "What does AI stand for?", optA: "Automated Internet", optB: "Artificial Intelligence", optC: "Advanced Interface", optD: "Auto Input", correct: "B" },
+            { subject: "Artificial Intelligence", text: "Which language is most popular for AI?", optA: "HTML", optB: "CSS", optC: "Python", optD: "SQL", correct: "C" },
+            { subject: "Artificial Intelligence", text: "A program that chats like a human is called?", optA: "Compiler", optB: "Chatbot", optC: "Antivirus", optD: "Browser", correct: "B" },
+            { subject: "Artificial Intelligence", text: "Who is known as the father of AI?", optA: "Charles Babbage", optB: "John McCarthy", optC: "Bill Gates", optD: "Elon Musk", correct: "B" }
+        ],
+        "ICT": [
+            { subject: "ICT", text: "What does ICT stand for?", optA: "Information and Communication Technology", optB: "Internet and Computer Tools", optC: "Internal Control Technique", optD: "Input Code Transfer", correct: "A" },
+            { subject: "ICT", text: "What is the full form of WWW?", optA: "World Web Window", optB: "World Wide Web", optC: "Wide World Web", optD: "Web World Wide", correct: "B" },
+            { subject: "ICT", text: "Which device connects a computer to the Internet?", optA: "Printer", optB: "Router", optC: "Scanner", optD: "Projector", correct: "B" },
+            { subject: "ICT", text: "Which of the following is a web browser?", optA: "MS Word", optB: "Google Chrome", optC: "Windows 10", optD: "VLC Player", correct: "B" }
+        ]
+    };
+
+    const SUBJECTS = ["C++ Programming", "Computer Fundamentals", "Artificial Intelligence", "ICT"];
+
+    let currentFlow = "";
+    let activeSubject = "";
+    let editingQuestionId = null;
+
+    let quizQuestions = [];
+    let currentQIndex = 0;
+    let quizScore = 0;
+    let studentName = "";
+    let timerInterval = null;
+    let timeRemaining = 45;
+
+    const ADMIN_PASS = "admin123";
+    let loginAttempts = 0;
+    const MAX_ATTEMPTS = 2;
+
+    function getCustomQuestions() {
+        return JSON.parse(localStorage.getItem("cpp_quiz_custom_questions") || "[]");
+    }
+
+    function saveCustomQuestions(list) {
+        localStorage.setItem("cpp_quiz_custom_questions", JSON.stringify(list));
+    }
+
+    function getHighScores() {
+        return JSON.parse(localStorage.getItem("cpp_quiz_high_scores") || "[]");
+    }
+
+    function saveHighScores(list) {
+        localStorage.setItem("cpp_quiz_high_scores", JSON.stringify(list));
+    }
+
+    function showScreen(screenId) {
+        clearInterval(timerInterval);
+        document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+        document.getElementById(screenId).classList.add("active");
+    }
+
+    function showAlert(elId, msg, type = "error") {
+        const el = document.getElementById(elId);
+        el.className = "alert alert-" + type;
+        el.textContent = msg;
+        el.style.display = "block";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function hideAlert(elId) {
+        const el = document.getElementById(elId);
+        if (el) el.style.display = "none";
+    }
+
+    function exitSystem() {
+        if (confirm("Are you sure you want to exit the Quiz System?")) {
+            document.body.innerHTML = `
+                <div class="container" style="text-align:center;">
+                    <h2 style="color: var(--cyan); margin-bottom: 12px;">Exiting Program. Goodbye!</h2>
+                    <p style="color: var(--text-muted); margin-bottom: 20px;">Group 7 - C++ Quiz System Session Ended.</p>
+                    <button class="btn btn-primary" onclick="location.reload()">Restart System</button>
+                </div>`;
+        }
+    }
+
+    function openSubjectSelect(flow) {
+        currentFlow = flow;
+        hideAlert("subject-alert");
+
+        const nameBox = document.getElementById("student-name-box");
+        const title = document.getElementById("subject-screen-title");
+        const btnContainer = document.getElementById("subject-buttons-list");
+        btnContainer.innerHTML = "";
+
+        if (flow === "quiz") {
+            title.textContent = "START QUIZ - SELECT SUBJECT";
+            nameBox.style.display = "block";
+            document.getElementById("student-name").value = "";
+        } else {
+            title.textContent = "ADMIN PANEL - SELECT SUBJECT";
+            nameBox.style.display = "none";
+        }
+
+        SUBJECTS.forEach((sub, idx) => {
+            const btn = document.createElement("button");
+            btn.className = "btn";
+            btn.innerHTML = `<span class="num">${idx + 1}.</span> ${sub}`;
+            btn.onclick = () => handleSubjectChosen(sub);
+            btnContainer.appendChild(btn);
+        });
+
+        if (flow === "quiz") {
+            const allBtn = document.createElement("button");
+            allBtn.className = "btn";
+            allBtn.innerHTML = `<span class="num">5.</span> All Subjects (Random Mix)`;
+            allBtn.onclick = () => handleSubjectChosen("All Subjects");
+            btnContainer.appendChild(allBtn);
+        }
+
+        const backBtn = document.createElement("button");
+        backBtn.className = "btn btn-danger";
+        backBtn.innerHTML = `<span class="num">0.</span> ${flow === "quiz" ? "Back to Main Menu" : "Back to Admin Panel"}`;
+        backBtn.onclick = () => showScreen(flow === "quiz" ? "screen-main" : "screen-admin-panel");
+        btnContainer.appendChild(backBtn);
+
+        showScreen("screen-subject");
+    }
+
+    function handleSubjectChosen(subject) {
+        activeSubject = subject;
+
+        if (currentFlow === "quiz") {
+            const nameVal = document.getElementById("student-name").value.trim();
+            if (!nameVal) {
+                showAlert("subject-alert", "[!] Error: Student name cannot be empty!", "error");
+                return;
+            }
+            studentName = nameVal;
+            startQuizSession(subject);
+        } else if (currentFlow === "admin-add") {
+            openAddQuestionForm(subject);
+        } else if (currentFlow === "admin-view") {
+            openViewQuestionsScreen(subject);
+        } else if (currentFlow === "admin-delete") {
+            openDeleteQuestionsScreen(subject);
+        }
+    }
+
+    function shuffleArray(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+    }
+
+    function startQuizSession(subject) {
+        const customAll = getCustomQuestions();
+
+        if (subject === "All Subjects") {
+            quizQuestions = [];
+            SUBJECTS.forEach(sub => {
+                const pool = [
+                    ...DEFAULT_QUESTIONS[sub],
+                    ...customAll.filter(q => q.subject === sub)
+                ];
+                const randomPick = pool[Math.floor(Math.random() * pool.length)];
+                quizQuestions.push(randomPick);
+            });
+            quizQuestions = shuffleArray(quizQuestions);
+        } else {
+            const pool = [
+                ...DEFAULT_QUESTIONS[subject],
+                ...customAll.filter(q => q.subject === subject)
+            ];
+            quizQuestions = shuffleArray(pool);
+        }
+
+        currentQIndex = 0;
+        quizScore = 0;
+        showScreen("screen-quiz");
+        renderCurrentQuestion();
+    }
+
+    function renderCurrentQuestion() {
+        clearInterval(timerInterval);
+        hideAlert("quiz-feedback");
+
+        const q = quizQuestions[currentQIndex];
+        document.getElementById("quiz-subject-title").textContent = `-- ${activeSubject.toUpperCase()} QUIZ --`;
+        document.getElementById("quiz-q-counter").textContent = `Question: ${currentQIndex + 1} of ${quizQuestions.length}`;
+        document.getElementById("quiz-question-text").textContent = `Q${currentQIndex + 1}. ${q.text}`;
+
+        const optContainer = document.getElementById("quiz-options-container");
+        optContainer.innerHTML = "";
+
+        const options = [
+            { letter: "A", text: q.optA },
+            { letter: "B", text: q.optB },
+            { letter: "C", text: q.optC },
+            { letter: "D", text: q.optD }
+        ];
+
+        options.forEach(opt => {
+            const btn = document.createElement("button");
+            btn.className = "option-btn";
+            btn.id = `opt-btn-${opt.letter}`;
+            btn.innerHTML = `<span class="opt-letter">${opt.letter})</span> <span>${opt.text}</span>`;
+            btn.onclick = () => handleAnswerSubmit(opt.letter, false);
+            optContainer.appendChild(btn);
+        });
+
+        startQuestionTimer();
+    }
+
+    function startQuestionTimer() {
+        const LIMIT = 45;
+        timeRemaining = LIMIT;
+        updateTimerVisuals(timeRemaining, LIMIT);
+
+        timerInterval = setInterval(() => {
+            timeRemaining--;
+            updateTimerVisuals(timeRemaining, LIMIT);
+
+            if (timeRemaining <= 0) {
+                clearInterval(timerInterval);
+                handleAnswerSubmit("X", true);
+            }
+        }, 1000);
+    }
+
+    function updateTimerVisuals(rem, total) {
+        const label = document.getElementById("timer-label");
+        const bar = document.getElementById("timer-bar");
+        const pct = Math.max(0, (rem / total) * 100);
+
+        let color = "var(--green)";
+        if (rem <= 10) color = "var(--red)";
+        else if (rem <= 20) color = "var(--yellow)";
+
+        label.style.color = color;
+        label.textContent = `[ Time Left: ${rem < 10 ? "0" + rem : rem}s ]`;
+        bar.style.width = pct + "%";
+        bar.style.backgroundColor = color;
+    }
+
+    function handleAnswerSubmit(selectedLetter, isTimeUp) {
+        clearInterval(timerInterval);
+        const q = quizQuestions[currentQIndex];
+
+        document.querySelectorAll(".option-btn").forEach(btn => btn.disabled = true);
+
+        const correctBtn = document.getElementById(`opt-btn-${q.correct}`);
+        if (correctBtn) correctBtn.classList.add("correct-ans");
+
+        if (isTimeUp) {
+            showAlert("quiz-feedback", `Time's Up! Marked as Wrong. Correct answer is: ${q.correct}`, "error");
+        } else if (selectedLetter === q.correct) {
+            quizScore++;
+            showAlert("quiz-feedback", "Correct!", "success");
+        } else {
+            const wrongBtn = document.getElementById(`opt-btn-${selectedLetter}`);
+            if (wrongBtn) wrongBtn.classList.add("wrong-ans");
+            showAlert("quiz-feedback", `Wrong! Correct answer is: ${q.correct}`, "error");
+        }
+
+        setTimeout(() => {
+            currentQIndex++;
+            if (currentQIndex < quizQuestions.length) {
+                renderCurrentQuestion();
+            } else {
+                showScreen("screen-submit");
+            }
+        }, 1300);
+    }
+
+    function finalizeAndShowResult() {
+        const total = quizQuestions.length;
+        const percentage = total > 0 ? Math.round((quizScore / total) * 100) : 0;
+        let grade = "F";
+        let status = "FAIL";
+
+        if (percentage >= 80) { grade = "A"; status = "PASS"; }
+        else if (percentage >= 70) { grade = "B"; status = "PASS"; }
+        else if (percentage >= 60) { grade = "C"; status = "PASS"; }
+        else if (percentage >= 50) { grade = "D"; status = "PASS"; }
+
+        document.getElementById("res-name").textContent = studentName;
+        document.getElementById("res-subject").textContent = activeSubject;
+        document.getElementById("res-marks").textContent = `${quizScore} / ${total}`;
+        document.getElementById("res-percent").textContent = `${percentage}%`;
+        document.getElementById("res-grade").textContent = grade;
+
+        const statusEl = document.getElementById("res-status");
+        statusEl.textContent = status;
+        statusEl.style.color = status === "PASS" ? "var(--green)" : "var(--red)";
+
+        const scores = getHighScores();
+        scores.push({
+            name: studentName,
+            subject: activeSubject,
+            marks: `${quizScore} / ${total}`,
+            percent: `${percentage}%`,
+            grade: grade
+        });
+        saveHighScores(scores);
+
+        showScreen("screen-result");
+    }
+
+    function openHighScores() {
+        const scores = getHighScores();
+        const tbody = document.getElementById("scores-tbody");
+        tbody.innerHTML = "";
+
+        if (scores.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color: var(--text-muted);">No high score records found yet!</td></tr>`;
+        } else {
+            scores.forEach(s => {
+                const tr = document.createElement("tr");
+                const gradeColor = s.grade === "A" ? "var(--cyan)" : "var(--text-main)";
+                tr.innerHTML = `
+                    <td>${s.name}</td>
+                    <td>${s.subject}</td>
+                    <td>${s.marks}</td>
+                    <td>${s.percent}</td>
+                    <td style="color:${gradeColor}; font-weight:700;">${s.grade}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+        showScreen("screen-scores");
+    }
+
+    function clearHighScores() {
+        if (confirm("Are you sure you want to clear all High Score records?")) {
+            localStorage.removeItem("cpp_quiz_high_scores");
+            openHighScores();
+        }
+    }
+
+    function openAdminLogin() {
+        loginAttempts = 0;
+        document.getElementById("admin-pass-input").value = "";
+        hideAlert("login-alert");
+        showScreen("screen-admin-login");
+    }
+
+    function verifyAdminLogin(e) {
+        const pass = document.getElementById("admin-pass-input").value;
+        if (pass === ADMIN_PASS) {
+            loginAttempts = 0;
+            showScreen("screen-admin-panel");
+            return;
+        }
+
+        loginAttempts++;
+        if (loginAttempts < MAX_ATTEMPTS) {
+            const isCapsOn = e && typeof e.getModifierState === "function" && e.getModifierState("CapsLock");
+            const msg = isCapsOn
+                ? "[!] Caps Lock might be ON — please check your Caps Lock key and try again."
+                : "[X] Incorrect password! Please check your password and try again.";
+            showAlert("login-alert", msg, "error");
+        } else {
+            alert("[X] Access Denied! Maximum attempts reached.");
+            showScreen("screen-main");
+        }
+    }
+
+    function openAddQuestionForm(subject) {
+        document.getElementById("add-q-header").textContent = `ADD NEW QUESTION (${subject})`;
+        hideAlert("add-q-alert");
+        document.getElementById("new-q-text").value = "";
+        document.getElementById("new-opt-a").value = "";
+        document.getElementById("new-opt-b").value = "";
+        document.getElementById("new-opt-c").value = "";
+        document.getElementById("new-opt-d").value = "";
+        document.getElementById("new-correct").value = "";
+        showScreen("screen-admin-add");
+    }
+
+    function saveNewQuestion() {
+        const qText = document.getElementById("new-q-text").value.trim();
+        const optA = document.getElementById("new-opt-a").value.trim();
+        const optB = document.getElementById("new-opt-b").value.trim();
+        const optC = document.getElementById("new-opt-c").value.trim();
+        const optD = document.getElementById("new-opt-d").value.trim();
+        const correct = document.getElementById("new-correct").value;
+
+        if (!qText) return showAlert("add-q-alert", "[!] Error: Question statement cannot be empty!", "error");
+        if (!optA || !optB || !optC || !optD) return showAlert("add-q-alert", "[!] Error: All options (A, B, C, D) are required!", "error");
+
+        const opts = [optA.toLowerCase(), optB.toLowerCase(), optC.toLowerCase(), optD.toLowerCase()];
+        const uniqueOpts = new Set(opts);
+        if (uniqueOpts.size !== 4) {
+            return showAlert("add-q-alert", "[!] Error: Duplicate option detected! Options A, B, C, and D must all be unique.", "error");
+        }
+
+        if (!correct) return showAlert("add-q-alert", "[!] Error: Please select the Correct Option (A/B/C/D).", "error");
+
+        const customList = getCustomQuestions();
+        customList.push({
+            id: Date.now(),
+            subject: activeSubject,
+            text: qText,
+            optA, optB, optC, optD,
+            correct
+        });
+        saveCustomQuestions(customList);
+
+        showAlert("add-q-alert", "[✓] Question saved successfully! You can add another or go back.", "success");
+        document.getElementById("new-q-text").value = "";
+        document.getElementById("new-opt-a").value = "";
+        document.getElementById("new-opt-b").value = "";
+        document.getElementById("new-opt-c").value = "";
+        document.getElementById("new-opt-d").value = "";
+        document.getElementById("new-correct").value = "";
+    }
+
+    function openViewQuestionsScreen(subject) {
+        document.getElementById("view-q-header").textContent = `VIEW ${subject.toUpperCase()} QUESTIONS`;
+        showScreen("screen-admin-view");
+        renderViewQuestions("default");
+    }
+
+    function renderViewQuestions(mode) {
+        hideAlert("view-q-alert");
+        const container = document.getElementById("view-q-container");
+        container.innerHTML = "";
+
+        document.getElementById("tab-default").style.borderColor = mode === "default" ? "var(--cyan)" : "var(--card-border)";
+        document.getElementById("tab-custom").style.borderColor = mode === "custom" ? "var(--cyan)" : "var(--card-border)";
+
+        if (mode === "default") {
+            const note = document.createElement("p");
+            note.style.color = "var(--text-muted)";
+            note.style.marginBottom = "12px";
+            note.style.fontSize = "0.9rem";
+            note.textContent = "[Note: These built-in questions are read-only and cannot be edited or deleted]";
+            container.appendChild(note);
+
+            const list = DEFAULT_QUESTIONS[activeSubject] || [];
+            list.forEach((q, i) => {
+                container.innerHTML += `
+                    <div class="q-item-box">
+                        <h4>Q${i + 1}. ${q.text}</h4>
+                        <div class="q-item-opts">
+                            <div>A) ${q.optA}</div>
+                            <div>B) ${q.optB}</div>
+                            <div>C) ${q.optC}</div>
+                            <div>D) ${q.optD}</div>
+                        </div>
+                        <div class="badge-correct">Correct Answer: ${q.correct}</div>
+                    </div>`;
+            });
+        } else {
+            const customList = getCustomQuestions().filter(q => q.subject === activeSubject);
+            if (customList.length === 0) {
+                container.innerHTML = `
+                    <div class="q-item-box" style="text-align:center;">
+                        <p style="margin-bottom:8px;">[!] No custom saved questions found for <strong>${activeSubject}</strong>.</p>
+                        <p style="color:var(--text-muted); font-size:0.88rem;">Tip: Go back to Admin Panel and select "Add New Question" to add questions to this bank.</p>
+                    </div>`;
+                return;
+            }
+
+            customList.forEach((q, i) => {
+                const box = document.createElement("div");
+                box.className = "q-item-box";
+                box.innerHTML = `
+                    <h4>Q${i + 1}. ${q.text}</h4>
+                    <div class="q-item-opts">
+                        <div>A) ${q.optA}</div>
+                        <div>B) ${q.optB}</div>
+                        <div>C) ${q.optC}</div>
+                        <div>D) ${q.optD}</div>
+                    </div>
+                    <div class="flex-between">
+                        <span class="badge-correct">[Correct Answer: ${q.correct}]</span>
+                        <div style="display:flex; gap:8px;">
+                            <button class="btn btn-sm" onclick="openEditQuestion(${q.id})">Edit</button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteSingleCustomQuestion(${q.id}, 'view')">Delete</button>
+                        </div>
+                    </div>`;
+                container.appendChild(box);
+            });
+        }
+    }
+
+    function openEditQuestion(id) {
+        const customList = getCustomQuestions();
+        const q = customList.find(item => item.id === id);
+        if (!q) return;
+
+        editingQuestionId = id;
+        hideAlert("edit-q-alert");
+        document.getElementById("edit-q-text").value = q.text;
+        document.getElementById("edit-opt-a").value = q.optA;
+        document.getElementById("edit-opt-b").value = q.optB;
+        document.getElementById("edit-opt-c").value = q.optC;
+        document.getElementById("edit-opt-d").value = q.optD;
+        document.getElementById("edit-correct").value = q.correct;
+        showScreen("screen-admin-edit");
+    }
+
+    function updateCustomQuestion() {
+        const qText = document.getElementById("edit-q-text").value.trim();
+        const optA = document.getElementById("edit-opt-a").value.trim();
+        const optB = document.getElementById("edit-opt-b").value.trim();
+        const optC = document.getElementById("edit-opt-c").value.trim();
+        const optD = document.getElementById("edit-opt-d").value.trim();
+        const correct = document.getElementById("edit-correct").value;
+
+        if (!qText || !optA || !optB || !optC || !optD) {
+            return showAlert("edit-q-alert", "[!] Error: Fields cannot be empty!", "error");
+        }
+
+        const uniqueOpts = new Set([optA.toLowerCase(), optB.toLowerCase(), optC.toLowerCase(), optD.toLowerCase()]);
+        if (uniqueOpts.size !== 4) {
+            return showAlert("edit-q-alert", "[!] Error: Options A, B, C, and D must be unique!", "error");
+        }
+
+        const customList = getCustomQuestions();
+        const idx = customList.findIndex(item => item.id === editingQuestionId);
+        if (idx !== -1) {
+            customList[idx] = { ...customList[idx], text: qText, optA, optB, optC, optD, correct };
+            saveCustomQuestions(customList);
+        }
+
+        backToCustomView();
+        showAlert("view-q-alert", "[+] Question updated successfully!", "success");
+    }
+
+    function backToCustomView() {
+        showScreen("screen-admin-view");
+        renderViewQuestions("custom");
+    }
+
+    function openDeleteQuestionsScreen(subject) {
+        document.getElementById("del-q-header").textContent = `DELETE QUESTION (${subject})`;
+        hideAlert("del-q-alert");
+        const container = document.getElementById("del-q-container");
+        container.innerHTML = "";
+
+        const customList = getCustomQuestions().filter(q => q.subject === subject);
+        document.getElementById("btn-delete-all").style.display = customList.length > 0 ? "inline-flex" : "none";
+
+        if (customList.length === 0) {
+            container.innerHTML = `<p style="color: var(--text-muted);">No saved custom questions found to delete for ${subject}.</p>`;
+        } else {
+            customList.forEach((q, i) => {
+                const row = document.createElement("div");
+                row.className = "q-item-box flex-between";
+                row.innerHTML = `
+                    <div><strong style="color: var(--yellow);">${i + 1}.</strong> ${q.text}</div>
+                    <button class="btn btn-danger btn-sm" onclick="deleteSingleCustomQuestion(${q.id}, 'delete')">Delete</button>
+                `;
+                container.appendChild(row);
+            });
+        }
+        showScreen("screen-admin-delete");
+    }
+
+    function deleteSingleCustomQuestion(id, sourceScreen) {
+        if (!confirm("Are you sure you want to delete this question?")) return;
+        const updated = getCustomQuestions().filter(q => q.id !== id);
+        saveCustomQuestions(updated);
+
+        if (sourceScreen === "view") {
+            renderViewQuestions("custom");
+            showAlert("view-q-alert", "[+] Question deleted successfully!", "success");
+        } else {
+            openDeleteQuestionsScreen(activeSubject);
+            showAlert("del-q-alert", "[+] Question deleted successfully!", "success");
+        }
+    }
+
+    function deleteAllSubjectQuestions() {
+        if (!confirm(`Are you sure you want to delete ALL custom questions in ${activeSubject}?`)) return;
+        const updated = getCustomQuestions().filter(q => q.subject !== activeSubject);
+        saveCustomQuestions(updated);
+        openDeleteQuestionsScreen(activeSubject);
+        showAlert("del-q-alert", `[+] All custom questions for ${activeSubject} deleted!`, "success");
+    }
+</script>
+</body>
+</html>
+
