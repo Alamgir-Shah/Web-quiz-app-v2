@@ -111,7 +111,6 @@
             font-weight: 700;
             min-width: 24px;
         }
-
         .btn-danger {
             border-color: rgba(248, 113, 113, 0.3);
         }
@@ -171,6 +170,7 @@
 
         input[type="text"],
         input[type="password"],
+        textarea,
         select {
             width: 100%;
             padding: 12px 14px;
@@ -182,7 +182,13 @@
             outline: none;
         }
 
-        input:focus, select:focus {
+        textarea {
+            resize: vertical;
+            min-height: 90px;
+            line-height: 1.4;
+        }
+
+        input:focus, textarea:focus, select:focus {
             border-color: var(--cyan);
         }
 
@@ -234,7 +240,6 @@
             margin-bottom: 6px;
             font-size: 1rem;
         }
-
         .progress-track {
             width: 100%;
             height: 14px;
@@ -247,7 +252,7 @@
         .progress-fill {
             height: 100%;
             width: 100%;
-            background: var(--green);
+            background: #00e676;
             transition: width 0.2s linear, background-color 0.3s ease;
         }
 
@@ -264,6 +269,7 @@
             font-weight: 600;
             margin-bottom: 18px;
             line-height: 1.5;
+            white-space: pre-wrap;
         }
 
         .options-list {
@@ -342,6 +348,7 @@
         .q-item-box h4 {
             color: var(--yellow);
             margin-bottom: 8px;
+            white-space: pre-wrap;
         }
 
         .q-item-opts {
@@ -417,7 +424,7 @@
         </div>
 
         <div class="timer-wrapper">
-            <div id="timer-label" class="timer-text" style="color: var(--green);">[ Time Left: 45s ]</div>
+            <div id="timer-label" class="timer-text" style="color: #00e676;">[ Time Left: 45s ]</div>
             <div class="progress-track">
                 <div id="timer-bar" class="progress-fill"></div>
             </div>
@@ -461,7 +468,7 @@
                 </tbody>
             </table>
         </div>
-        <div class="alert alert-success" style="display: block;">
+        <div id="res-score-msg" class="alert alert-success" style="display: block;">
             [+] Score saved to High Scores leaderboard!
         </div>
         <button class="btn btn-primary" onclick="showScreen('screen-main')">Back to Main Menu</button>
@@ -491,7 +498,6 @@
             <span class="num">0.</span> Back to Main Menu
         </button>
     </div>
-
     <!-- 7. ADMIN LOGIN SCREEN -->
     <div id="screen-admin-login" class="screen">
         <h3 style="color: var(--cyan); margin-bottom: 15px;">ADMIN AUTHENTICATION</h3>
@@ -534,7 +540,7 @@
 
         <div class="form-group">
             <label>Question Statement:</label>
-            <input type="text" id="new-q-text" placeholder="Enter question statement...">
+            <textarea id="new-q-text" placeholder="Enter question statement..."></textarea>
         </div>
         <div class="form-group">
             <label>Option A:</label>
@@ -591,7 +597,6 @@
             <span class="num">0.</span> Back to Subject Selection
         </button>
     </div>
-
     <!-- 11. EDIT QUESTION SCREEN -->
     <div id="screen-admin-edit" class="screen">
         <h3 style="color: var(--yellow); margin-bottom: 15px;">EDIT CUSTOM QUESTION</h3>
@@ -676,7 +681,6 @@
             { subject: "ICT", text: "Which of the following is a web browser?", optA: "MS Word", optB: "Google Chrome", optC: "Windows 10", optD: "VLC Player", correct: "B" }
         ]
     };
-
     const SUBJECTS = ["C++ Programming", "Computer Fundamentals", "Artificial Intelligence", "ICT"];
 
     let currentFlow = "";
@@ -693,6 +697,15 @@
     const ADMIN_PASS = "admin123";
     let loginAttempts = 0;
     const MAX_ATTEMPTS = 2;
+
+    function escapeHTML(str) {
+        return String(str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
 
     function getCustomQuestions() {
         return JSON.parse(localStorage.getItem("cpp_quiz_custom_questions") || "[]");
@@ -763,7 +776,7 @@
             const btn = document.createElement("button");
             btn.className = "btn";
             btn.innerHTML = `<span class="num">${idx + 1}.</span> ${sub}`;
-            btn.onclick = () => handleSubjectChosen(sub);
+            btn.onclick = () => handleSubjectChoice(sub);
             btnContainer.appendChild(btn);
         });
 
@@ -771,7 +784,7 @@
             const allBtn = document.createElement("button");
             allBtn.className = "btn";
             allBtn.innerHTML = `<span class="num">5.</span> All Subjects (Random Mix)`;
-            allBtn.onclick = () => handleSubjectChosen("All Subjects");
+            allBtn.onclick = () => handleSubjectChoice("All Subjects");
             btnContainer.appendChild(allBtn);
         }
 
@@ -784,26 +797,27 @@
         showScreen("screen-subject");
     }
 
-    function handleSubjectChosen(subject) {
-        activeSubject = subject;
-
+    function handleSubjectChoice(subject) {
         if (currentFlow === "quiz") {
             const nameVal = document.getElementById("student-name").value.trim();
             if (!nameVal) {
-                showAlert("subject-alert", "[!] Error: Student name cannot be empty!", "error");
+                showAlert("subject-alert", "[!] Error: Please enter your name before selecting a subject!", "error");
                 return;
             }
             studentName = nameVal;
+            activeSubject = subject;
             startQuizSession(subject);
         } else if (currentFlow === "admin-add") {
+            activeSubject = subject;
             openAddQuestionForm(subject);
         } else if (currentFlow === "admin-view") {
+            activeSubject = subject;
             openViewQuestionsScreen(subject);
         } else if (currentFlow === "admin-delete") {
+            activeSubject = subject;
             openDeleteQuestionsScreen(subject);
         }
     }
-
     function shuffleArray(arr) {
         const copy = [...arr];
         for (let i = copy.length - 1; i > 0; i--) {
@@ -864,7 +878,7 @@
             const btn = document.createElement("button");
             btn.className = "option-btn";
             btn.id = `opt-btn-${opt.letter}`;
-            btn.innerHTML = `<span class="opt-letter">${opt.letter})</span> <span>${opt.text}</span>`;
+            btn.innerHTML = `<span class="opt-letter">${opt.letter})</span> <span>${escapeHTML(opt.text)}</span>`;
             btn.onclick = () => handleAnswerSubmit(opt.letter, false);
             optContainer.appendChild(btn);
         });
@@ -893,9 +907,9 @@
         const bar = document.getElementById("timer-bar");
         const pct = Math.max(0, (rem / total) * 100);
 
-        let color = "var(--green)";
-        if (rem <= 10) color = "var(--red)";
-        else if (rem <= 20) color = "var(--yellow)";
+        let color = "#00e676";
+        if (rem <= 10) color = "#ff1744";
+        else if (rem <= 20) color = "#fde047";
 
         label.style.color = color;
         label.textContent = `[ Time Left: ${rem < 10 ? "0" + rem : rem}s ]`;
@@ -955,18 +969,54 @@
         statusEl.style.color = status === "PASS" ? "var(--green)" : "var(--red)";
 
         const scores = getHighScores();
-        scores.push({
-            name: studentName,
-            subject: activeSubject,
-            marks: `${quizScore} / ${total}`,
-            percent: `${percentage}%`,
-            grade: grade
-        });
-        saveHighScores(scores);
+        const existingIndex = scores.findIndex(
+            s => s.name.trim().toLowerCase() === studentName.trim().toLowerCase() && s.subject === activeSubject
+        );
+        const scoreMsgEl = document.getElementById("res-score-msg");
+
+        if (existingIndex === -1) {
+            scores.push({
+                name: studentName,
+                subject: activeSubject,
+                marks: `${quizScore} / ${total}`,
+                percent: `${percentage}%`,
+                grade: grade
+            });
+            saveHighScores(scores);
+            scoreMsgEl.className = "alert alert-success";
+            scoreMsgEl.style.color = "";
+            scoreMsgEl.textContent = "[+] Score saved to High Scores leaderboard!";
+        } else {
+            const oldRecord = scores[existingIndex];
+            const oldParts = oldRecord.marks.split("/").map(n => parseInt(n.trim(), 10));
+            const oldObtained = oldParts[0] || 0;
+            const oldTotal = oldParts[1] || total;
+            const oldStr = `${oldObtained}/${oldTotal}`;
+            const newStr = `${quizScore}/${total}`;
+            const oldRatio = oldTotal > 0 ? oldObtained / oldTotal : 0;
+            const newRatio = total > 0 ? quizScore / total : 0;
+
+            if (newRatio > oldRatio || (newRatio === oldRatio && quizScore > oldObtained)) {
+                scores[existingIndex] = {
+                    name: studentName,
+                    subject: activeSubject,
+                    marks: `${quizScore} / ${total}`,
+                    percent: `${percentage}%`,
+                    grade: grade
+                };
+                saveHighScores(scores);
+                scoreMsgEl.className = "alert alert-success";
+                scoreMsgEl.style.color = "#00e676";
+                scoreMsgEl.textContent = `New High Score! Previous score (${oldStr}) updated to ${newStr}.`;
+            } else {
+                scoreMsgEl.className = "alert alert-warning";
+                scoreMsgEl.style.color = "var(--yellow)";
+                scoreMsgEl.textContent = `Score not updated. Your previous best score (${oldStr}) is saved!`;
+            }
+        }
 
         showScreen("screen-result");
     }
-
     function openHighScores() {
         const scores = getHighScores();
         const tbody = document.getElementById("scores-tbody");
@@ -979,11 +1029,11 @@
                 const tr = document.createElement("tr");
                 const gradeColor = s.grade === "A" ? "var(--cyan)" : "var(--text-main)";
                 tr.innerHTML = `
-                    <td>${s.name}</td>
-                    <td>${s.subject}</td>
-                    <td>${s.marks}</td>
-                    <td>${s.percent}</td>
-                    <td style="color:${gradeColor}; font-weight:700;">${s.grade}</td>
+                    <td>${escapeHTML(s.name)}</td>
+                    <td>${escapeHTML(s.subject)}</td>
+                    <td>${escapeHTML(s.marks)}</td>
+                    <td>${escapeHTML(s.percent)}</td>
+                    <td style="color:${gradeColor}; font-weight:700;">${escapeHTML(s.grade)}</td>
                 `;
                 tbody.appendChild(tr);
             });
@@ -1102,14 +1152,14 @@
             list.forEach((q, i) => {
                 container.innerHTML += `
                     <div class="q-item-box">
-                        <h4>Q${i + 1}. ${q.text}</h4>
+                        <h4>Q${i + 1}. ${escapeHTML(q.text)}</h4>
                         <div class="q-item-opts">
-                            <div>A) ${q.optA}</div>
-                            <div>B) ${q.optB}</div>
-                            <div>C) ${q.optC}</div>
-                            <div>D) ${q.optD}</div>
+                            <div>A) ${escapeHTML(q.optA)}</div>
+                            <div>B) ${escapeHTML(q.optB)}</div>
+                            <div>C) ${escapeHTML(q.optC)}</div>
+                            <div>D) ${escapeHTML(q.optD)}</div>
                         </div>
-                        <div class="badge-correct">Correct Answer: ${q.correct}</div>
+                        <div class="badge-correct">Correct Answer: ${escapeHTML(q.correct)}</div>
                     </div>`;
             });
         } else {
@@ -1117,7 +1167,7 @@
             if (customList.length === 0) {
                 container.innerHTML = `
                     <div class="q-item-box" style="text-align:center;">
-                        <p style="margin-bottom:8px;">[!] No custom saved questions found for <strong>${activeSubject}</strong>.</p>
+                        <p style="margin-bottom:8px;">[!] No custom saved questions found for <strong>${escapeHTML(activeSubject)}</strong>.</p>
                         <p style="color:var(--text-muted); font-size:0.88rem;">Tip: Go back to Admin Panel and select "Add New Question" to add questions to this bank.</p>
                     </div>`;
                 return;
@@ -1127,15 +1177,15 @@
                 const box = document.createElement("div");
                 box.className = "q-item-box";
                 box.innerHTML = `
-                    <h4>Q${i + 1}. ${q.text}</h4>
+                    <h4>Q${i + 1}. ${escapeHTML(q.text)}</h4>
                     <div class="q-item-opts">
-                        <div>A) ${q.optA}</div>
-                        <div>B) ${q.optB}</div>
-                        <div>C) ${q.optC}</div>
-                        <div>D) ${q.optD}</div>
+                        <div>A) ${escapeHTML(q.optA)}</div>
+                        <div>B) ${escapeHTML(q.optB)}</div>
+                        <div>C) ${escapeHTML(q.optC)}</div>
+                        <div>D) ${escapeHTML(q.optD)}</div>
                     </div>
                     <div class="flex-between">
-                        <span class="badge-correct">[Correct Answer: ${q.correct}]</span>
+                        <span class="badge-correct">[Correct Answer: ${escapeHTML(q.correct)}]</span>
                         <div style="display:flex; gap:8px;">
                             <button class="btn btn-sm" onclick="openEditQuestion(${q.id})">Edit</button>
                             <button class="btn btn-danger btn-sm" onclick="deleteSingleCustomQuestion(${q.id}, 'view')">Delete</button>
@@ -1145,7 +1195,6 @@
             });
         }
     }
-
     function openEditQuestion(id) {
         const customList = getCustomQuestions();
         const q = customList.find(item => item.id === id);
@@ -1205,13 +1254,13 @@
         document.getElementById("btn-delete-all").style.display = customList.length > 0 ? "inline-flex" : "none";
 
         if (customList.length === 0) {
-            container.innerHTML = `<p style="color: var(--text-muted);">No saved custom questions found to delete for ${subject}.</p>`;
+            container.innerHTML = `<p style="color: var(--text-muted);">No saved custom questions found to delete for ${escapeHTML(subject)}.</p>`;
         } else {
             customList.forEach((q, i) => {
                 const row = document.createElement("div");
                 row.className = "q-item-box flex-between";
                 row.innerHTML = `
-                    <div><strong style="color: var(--yellow);">${i + 1}.</strong> ${q.text}</div>
+                    <div><strong style="color: var(--yellow);">${i + 1}.</strong> ${escapeHTML(q.text)}</div>
                     <button class="btn btn-danger btn-sm" onclick="deleteSingleCustomQuestion(${q.id}, 'delete')">Delete</button>
                 `;
                 container.appendChild(row);
@@ -1244,4 +1293,3 @@
 </script>
 </body>
 </html>
-
