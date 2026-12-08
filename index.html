@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>C++ Programming Quiz System - Group 7</title>
+    <script src="https://jsdelivr.net"></script>
     <style>
         :root {
             --bg-dark: #0f172a;
@@ -36,7 +37,7 @@
 
         .container {
             width: 100%;
-            max-width: 760px;
+            max-width: 780px;
             background: var(--card-bg);
             border: 1px solid var(--card-border);
             border-radius: 16px;
@@ -100,10 +101,15 @@
             transition: all 0.2s ease;
         }
 
-        .btn:hover {
+        .btn:hover:not(:disabled) {
             border-color: var(--cyan);
             background: #172554;
             transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
         }
 
         .btn span.num {
@@ -111,6 +117,7 @@
             font-weight: 700;
             min-width: 24px;
         }
+
         .btn-danger {
             border-color: rgba(248, 113, 113, 0.3);
         }
@@ -119,7 +126,7 @@
             color: var(--red);
         }
 
-        .btn-danger:hover {
+        .btn-danger:hover:not(:disabled) {
             border-color: var(--red);
             background: rgba(248, 113, 113, 0.12);
         }
@@ -132,7 +139,7 @@
             border: none;
         }
 
-        .btn-primary:hover {
+        .btn-primary:hover:not(:disabled) {
             background: #7dd3fc;
             color: #0f172a;
         }
@@ -145,7 +152,7 @@
             border: none;
         }
 
-        .btn-success:hover {
+        .btn-success:hover:not(:disabled) {
             background: #86efac;
         }
 
@@ -155,7 +162,6 @@
             width: auto;
             display: inline-flex;
         }
-
         .form-group {
             margin-bottom: 16px;
         }
@@ -240,6 +246,7 @@
             margin-bottom: 6px;
             font-size: 1rem;
         }
+
         .progress-track {
             width: 100%;
             height: 14px;
@@ -327,9 +334,10 @@
         }
 
         th, td {
-            padding: 12px 14px;
+            padding: 11px 12px;
             border: 1px solid var(--card-border);
             text-align: left;
+            font-size: 0.92rem;
         }
 
         th {
@@ -373,6 +381,54 @@
             flex-wrap: wrap;
         }
 
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.85);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 9999;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-box {
+            background: var(--card-bg);
+            border: 1px solid var(--yellow);
+            border-radius: 14px;
+            padding: 24px;
+            max-width: 460px;
+            width: 100%;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+        }
+
+        .modal-box h3 {
+            color: var(--yellow);
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+
+        .modal-box p {
+            color: var(--text-main);
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 14px;
+        }
+
+        .prev-score-card {
+            background: #0f172a;
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 18px;
+            font-size: 0.9rem;
+            color: var(--cyan);
+        }
+
         @media (max-width: 600px) {
             .container { padding: 20px; }
             .q-item-opts { grid-template-columns: 1fr; }
@@ -380,8 +436,7 @@
     </style>
 </head>
 <body>
-
-<div class="container">
+ <div class="container">
     <div class="header-box">
         <h1>WELCOME TO C++ QUIZ SYSTEM</h1>
         <p>Group 7 - Programming Fundamentals (Leader: Alamgir Shah)</p>
@@ -397,7 +452,7 @@
                 <span class="num">2.</span> View High Scores
             </button>
             <button class="btn" onclick="openAdminLogin()">
-                <span class="num">3.</span> Admin Panel (Manage Questions)
+                <span class="num">3.</span> Admin Panel (Manage Questions &amp; Results)
             </button>
             <button class="btn btn-danger" onclick="exitSystem()">
                 <span class="num">4.</span> Exit
@@ -445,7 +500,8 @@
             <p style="color: var(--text-muted); margin-bottom: 20px;">
                 Click below to submit your quiz and generate your official Performance Result Card.
             </p>
-            <button class="btn btn-success" onclick="finalizeAndShowResult()">
+            <div id="submit-alert" class="alert alert-error"></div>
+            <button id="btn-submit-quiz" class="btn btn-success" onclick="finalizeAndShowResult()">
                 Submit Quiz &amp; View Results
             </button>
         </div>
@@ -469,17 +525,18 @@
             </table>
         </div>
         <div id="res-score-msg" class="alert alert-success" style="display: block;">
-            [+] Score saved to High Scores leaderboard!
+            [✓] Your data is saved!
         </div>
         <button class="btn btn-primary" onclick="showScreen('screen-main')">Back to Main Menu</button>
     </div>
 
-    <!-- 6. HIGH SCORES SCREEN -->
+    <!-- 6. HIGH SCORES SCREEN (USER PRIVATE RECORDS) -->
     <div id="screen-scores" class="screen">
         <div class="flex-between" style="margin-bottom: 15px;">
-            <h3 style="color: var(--yellow);">HIGH SCORES RECORD</h3>
-            <button class="btn btn-danger btn-sm" onclick="clearHighScores()">Clear Records</button>
+            <h3 style="color: var(--yellow);">MY QUIZ RECORDS</h3>
+            <button id="btn-clear-scores" class="btn btn-danger btn-sm" onclick="clearHighScores()">Clear My Records</button>
         </div>
+        <div id="scores-alert" class="alert"></div>
         <div class="table-wrap">
             <table>
                 <thead>
@@ -498,6 +555,7 @@
             <span class="num">0.</span> Back to Main Menu
         </button>
     </div>
+
     <!-- 7. ADMIN LOGIN SCREEN -->
     <div id="screen-admin-login" class="screen">
         <h3 style="color: var(--cyan); margin-bottom: 15px;">ADMIN AUTHENTICATION</h3>
@@ -513,8 +571,7 @@
             </button>
         </div>
     </div>
-
-    <!-- 8. ADMIN PANEL MENU -->
+       <!-- 8. ADMIN PANEL MENU -->
     <div id="screen-admin-panel" class="screen">
         <h3 style="color: var(--cyan); margin-bottom: 15px;">ADMIN PANEL - MANAGE QUIZ</h3>
         <div class="menu-grid">
@@ -526,6 +583,9 @@
             </button>
             <button class="btn" onclick="openSubjectSelect('admin-delete')">
                 <span class="num">3.</span> Delete / Remove Question
+            </button>
+            <button class="btn" onclick="openAdminAllResults()">
+                <span class="num">4.</span> View All Students Results
             </button>
             <button class="btn btn-danger" onclick="showScreen('screen-main')">
                 <span class="num">0.</span> Back to Main Menu
@@ -570,7 +630,7 @@
         </div>
 
         <div style="display: grid; gap: 10px;">
-            <button class="btn btn-success" onclick="saveNewQuestion()">Save Question</button>
+            <button id="btn-save-new-q" class="btn btn-success" onclick="saveNewQuestion()">Save Question</button>
             <button class="btn btn-danger" onclick="showScreen('screen-admin-panel')">
                 <span class="num">0.</span> Cancel / Back to Admin Panel
             </button>
@@ -597,6 +657,7 @@
             <span class="num">0.</span> Back to Subject Selection
         </button>
     </div>
+
     <!-- 11. EDIT QUESTION SCREEN -->
     <div id="screen-admin-edit" class="screen">
         <h3 style="color: var(--yellow); margin-bottom: 15px;">EDIT CUSTOM QUESTION</h3>
@@ -633,7 +694,7 @@
         </div>
 
         <div style="display: grid; gap: 10px;">
-            <button class="btn btn-success" onclick="updateCustomQuestion()">Update Question</button>
+            <button id="btn-update-q" class="btn btn-success" onclick="updateCustomQuestion()">Update Question</button>
             <button class="btn btn-danger" onclick="backToCustomView()">Cancel</button>
         </div>
     </div>
@@ -651,10 +712,80 @@
             <span class="num">0.</span> Back to Admin Panel
         </button>
     </div>
+
+    <!-- 13. ADMIN ALL STUDENTS RESULTS SCREEN -->
+    <div id="screen-admin-results" class="screen">
+        <div class="flex-between" style="margin-bottom: 15px;">
+            <h3 style="color: var(--yellow);">ALL STUDENTS RESULTS</h3>
+            <select id="admin-subject-filter" style="width: auto; padding: 8px 12px; font-size: 0.9rem;" onchange="loadAdminAllResults()">
+                <option value="ALL">All Subjects</option>
+                <option value="C++ Programming">C++ Programming</option>
+                <option value="Computer Fundamentals">Computer Fundamentals</option>
+                <option value="Artificial Intelligence">Artificial Intelligence</option>
+                <option value="ICT">ICT</option>
+                <option value="All Subjects">All Subjects (Random Mix)</option>
+            </select>
+        </div>
+        <div id="admin-res-alert" class="alert"></div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Subject</th>
+                        <th>Marks</th>
+                        <th>Percent</th>
+                        <th>Grade</th>
+                        <th>Date &amp; Time</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="admin-res-tbody"></tbody>
+            </table>
+        </div>
+        <button class="btn btn-danger" onclick="showScreen('screen-admin-panel')">
+            <span class="num">0.</span> Back to Admin Panel
+        </button>
+    </div>
 </div>
 
+<!-- RETAKE CONFIRMATION MODAL -->
+<div id="retake-modal" class="modal-overlay">
+    <div class="modal-box">
+        <h3>Previous Attempt Detected</h3>
+        <p id="retake-modal-desc">
+            You have already attempted this subject. If you start a new quiz, your previous record will be permanently replaced with the new score. Do you want to continue?
+        </p>
+        <div id="retake-prev-info" class="prev-score-card"></div>
+        <div style="display: grid; gap: 10px;">
+            <button id="btn-confirm-retake" class="btn btn-success">Overwrite &amp; Start New Quiz</button>
+            <button class="btn btn-danger" style="justify-content: center;" onclick="closeRetakeModal()">Keep Previous Record (Cancel)</button>
+        </div>
+    </div>
+</div>
 <script>
-    // 1. BUILT-IN SYSTEM DEFAULT QUESTIONS (Read-Only Bank)
+    // ==========================================
+    // 1. SUPABASE CONNECTION & USER TOKEN SETUP
+    // ==========================================
+    const SUPABASE_URL = "https://supabase.co";
+    const SUPABASE_KEY = "sb_publishable__B_sYi6PkIRiJzmJ5_HWCw_lHalO7Bt";
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    // Generate or retrieve unique hidden token per browser
+    function getUserToken() {
+        let token = localStorage.getItem("cpp_quiz_user_token");
+        if (!token) {
+            token = "usr_" + Date.now().toString(36) + "_" + Math.random().toString(36).substring(2, 10);
+            localStorage.setItem("cpp_quiz_user_token", token);
+        }
+        return token;
+    }
+
+    const USER_TOKEN = getUserToken();
+
+    // ==========================================
+    // 2. BUILT-IN SYSTEM DEFAULT QUESTIONS
+    // ==========================================
     const DEFAULT_QUESTIONS = {
         "C++ Programming": [
             { subject: "C++ Programming", text: "Which language is used to build this Quiz System?", optA: "Python", optB: "C++", optC: "Java", optD: "HTML", correct: "B" },
@@ -681,11 +812,13 @@
             { subject: "ICT", text: "Which of the following is a web browser?", optA: "MS Word", optB: "Google Chrome", optC: "Windows 10", optD: "VLC Player", correct: "B" }
         ]
     };
+
     const SUBJECTS = ["C++ Programming", "Computer Fundamentals", "Artificial Intelligence", "ICT"];
 
     let currentFlow = "";
     let activeSubject = "";
     let editingQuestionId = null;
+    let cachedCustomQuestions = [];
 
     let quizQuestions = [];
     let currentQIndex = 0;
@@ -693,6 +826,7 @@
     let studentName = "";
     let timerInterval = null;
     let timeRemaining = 45;
+    let isRetakeOverwrite = false;
 
     const ADMIN_PASS = "alamgir123@";
     let loginAttempts = 0;
@@ -707,20 +841,16 @@
             .replace(/'/g, "&#39;");
     }
 
-    function getCustomQuestions() {
-        return JSON.parse(localStorage.getItem("cpp_quiz_custom_questions") || "[]");
-    }
-
-    function saveCustomQuestions(list) {
-        localStorage.setItem("cpp_quiz_custom_questions", JSON.stringify(list));
-    }
-
-    function getHighScores() {
-        return JSON.parse(localStorage.getItem("cpp_quiz_high_scores") || "[]");
-    }
-
-    function saveHighScores(list) {
-        localStorage.setItem("cpp_quiz_high_scores", JSON.stringify(list));
+    function formatDateTime(isoStr) {
+        if (!isoStr) return "N/A";
+        const d = new Date(isoStr);
+        return d.toLocaleString("en-PK", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit"
+        });
     }
 
     function showScreen(screenId) {
@@ -731,10 +861,10 @@
 
     function showAlert(elId, msg, type = "error") {
         const el = document.getElementById(elId);
+        if (!el) return;
         el.className = "alert alert-" + type;
         el.textContent = msg;
         el.style.display = "block";
-        window.scrollTo({ top: 0, behavior: "smooth" });
         el.scrollIntoView({ behavior: "smooth", block: "center" });
     }
 
@@ -753,7 +883,9 @@
                 </div>`;
         }
     }
-
+    // ==========================================
+    // 3. SUBJECT SELECTION & RETAKE CHECK
+    // ==========================================
     function openSubjectSelect(flow) {
         currentFlow = flow;
         hideAlert("subject-alert");
@@ -766,7 +898,8 @@
         if (flow === "quiz") {
             title.textContent = "START QUIZ - SELECT SUBJECT";
             nameBox.style.display = "block";
-            document.getElementById("student-name").value = "";
+            const savedName = localStorage.getItem("cpp_quiz_student_name") || "";
+            document.getElementById("student-name").value = savedName;
         } else {
             title.textContent = "ADMIN PANEL - SELECT SUBJECT";
             nameBox.style.display = "none";
@@ -776,7 +909,7 @@
             const btn = document.createElement("button");
             btn.className = "btn";
             btn.innerHTML = `<span class="num">${idx + 1}.</span> ${sub}`;
-            btn.onclick = () => handleSubjectChoice(sub);
+            btn.onclick = () => handleSubjectChoice(sub, btn);
             btnContainer.appendChild(btn);
         });
 
@@ -784,7 +917,7 @@
             const allBtn = document.createElement("button");
             allBtn.className = "btn";
             allBtn.innerHTML = `<span class="num">5.</span> All Subjects (Random Mix)`;
-            allBtn.onclick = () => handleSubjectChoice("All Subjects");
+            allBtn.onclick = () => handleSubjectChoice("All Subjects", allBtn);
             btnContainer.appendChild(allBtn);
         }
 
@@ -797,7 +930,7 @@
         showScreen("screen-subject");
     }
 
-    function handleSubjectChoice(subject) {
+    async function handleSubjectChoice(subject, clickedBtn) {
         if (currentFlow === "quiz") {
             const nameVal = document.getElementById("student-name").value.trim();
             if (!nameVal) {
@@ -805,19 +938,75 @@
                 return;
             }
             studentName = nameVal;
+            localStorage.setItem("cpp_quiz_student_name", studentName);
             activeSubject = subject;
-            startQuizSession(subject);
+            hideAlert("subject-alert");
+
+            const origHTML = clickedBtn.innerHTML;
+            clickedBtn.disabled = true;
+            clickedBtn.innerHTML = `<span class="num">...</span> Checking previous records...`;
+
+            try {
+                const { data, error } = await db
+                    .from("quiz_results")
+                    .select("*")
+                    .eq("user_token", USER_TOKEN)
+                    .eq("subject", subject)
+                    .limit(1);
+
+                clickedBtn.disabled = false;
+                clickedBtn.innerHTML = origHTML;
+
+                if (error) throw error;
+
+                if (data && data.length > 0) {
+                    openRetakeModal(data[0], subject);
+                } else {
+                    isRetakeOverwrite = false;
+                    await startQuizSession(subject);
+                }
+            } catch (err) {
+                clickedBtn.disabled = false;
+                clickedBtn.innerHTML = origHTML;
+                showAlert("subject-alert", "[!] Connection Error: Unable to check records. Please check your internet.", "error");
+            }
         } else if (currentFlow === "admin-add") {
             activeSubject = subject;
             openAddQuestionForm(subject);
         } else if (currentFlow === "admin-view") {
             activeSubject = subject;
-            openViewQuestionsScreen(subject);
+            await openViewQuestionsScreen(subject);
         } else if (currentFlow === "admin-delete") {
             activeSubject = subject;
-            openDeleteQuestionsScreen(subject);
+            await openDeleteQuestionsScreen(subject);
         }
     }
+
+    function openRetakeModal(prevRecord, subject) {
+        const infoDiv = document.getElementById("retake-prev-info");
+        infoDiv.innerHTML = `
+            <strong>Subject:</strong> ${escapeHTML(subject)}<br>
+            <strong>Student Name:</strong> ${escapeHTML(prevRecord.student_name)}<br>
+            <strong>Previous Marks:</strong> ${escapeHTML(prevRecord.marks)} (${escapeHTML(prevRecord.percentage)}) &bull; Grade: <strong>${escapeHTML(prevRecord.grade)}</strong><br>
+            <strong>Attempted On:</strong> ${formatDateTime(prevRecord.created_at)}
+        `;
+
+        const confirmBtn = document.getElementById("btn-confirm-retake");
+        confirmBtn.onclick = async () => {
+            closeRetakeModal();
+            isRetakeOverwrite = true;
+            await startQuizSession(subject);
+        };
+
+        document.getElementById("retake-modal").classList.add("active");
+    }
+
+    function closeRetakeModal() {
+        document.getElementById("retake-modal").classList.remove("active");
+    }
+    // ==========================================
+    // 4. QUIZ ENGINE & TIMER LOGIC
+    // ==========================================
     function shuffleArray(arr) {
         const copy = [...arr];
         for (let i = copy.length - 1; i > 0; i--) {
@@ -827,8 +1016,30 @@
         return copy;
     }
 
-    function startQuizSession(subject) {
-        const customAll = getCustomQuestions();
+    async function fetchAllCustomQuestions() {
+        const { data, error } = await db
+            .from("custom_questions")
+            .select("*")
+            .order("id", { ascending: true });
+
+        if (error) {
+            console.error("Error loading custom questions:", error);
+            return [];
+        }
+        return (data || []).map(row => ({
+            id: row.id,
+            subject: row.subject,
+            text: row.question_text,
+            optA: row.opt_a,
+            optB: row.opt_b,
+            optC: row.opt_c,
+            optD: row.opt_d,
+            correct: row.correct_opt
+        }));
+    }
+
+    async function startQuizSession(subject) {
+        const customAll = await fetchAllCustomQuestions();
 
         if (subject === "All Subjects") {
             quizQuestions = [];
@@ -851,6 +1062,7 @@
 
         currentQIndex = 0;
         quizScore = 0;
+        hideAlert("submit-alert");
         showScreen("screen-quiz");
         renderCurrentQuestion();
     }
@@ -946,8 +1158,16 @@
             }
         }, 1300);
     }
+    // ==========================================
+    // 5. RESULT CARD & SUPABASE SAVE / OVERWRITE
+    // ==========================================
+    async function finalizeAndShowResult() {
+        const submitBtn = document.getElementById("btn-submit-quiz");
+        const origText = submitBtn.innerHTML;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = "Saving your result...";
+        hideAlert("submit-alert");
 
-    function finalizeAndShowResult() {
         const total = quizQuestions.length;
         const percentage = total > 0 ? Math.round((quizScore / total) * 100) : 0;
         let grade = "F";
@@ -958,96 +1178,131 @@
         else if (percentage >= 60) { grade = "C"; status = "PASS"; }
         else if (percentage >= 50) { grade = "D"; status = "PASS"; }
 
-        document.getElementById("res-name").textContent = studentName;
-        document.getElementById("res-subject").textContent = activeSubject;
-        document.getElementById("res-marks").textContent = `${quizScore} / ${total}`;
-        document.getElementById("res-percent").textContent = `${percentage}%`;
-        document.getElementById("res-grade").textContent = grade;
+        const marksStr = `${quizScore} / ${total}`;
+        const percentStr = `${percentage}%`;
 
-        const statusEl = document.getElementById("res-status");
-        statusEl.textContent = status;
-        statusEl.style.color = status === "PASS" ? "var(--green)" : "var(--red)";
+        try {
+            // Delete any previous record for this exact user_token + subject so only 1 record stays
+            const { error: delError } = await db
+                .from("quiz_results")
+                .delete()
+                .eq("user_token", USER_TOKEN)
+                .eq("subject", activeSubject);
 
-        const scores = getHighScores();
-        const existingIndex = scores.findIndex(
-            s => s.name.trim().toLowerCase() === studentName.trim().toLowerCase() && s.subject === activeSubject
-        );
-        const scoreMsgEl = document.getElementById("res-score-msg");
+            if (delError) throw delError;
 
-        if (existingIndex === -1) {
-            scores.push({
-                name: studentName,
-                subject: activeSubject,
-                marks: `${quizScore} / ${total}`,
-                percent: `${percentage}%`,
-                grade: grade
-            });
-            saveHighScores(scores);
-            scoreMsgEl.className = "alert alert-success";
-            scoreMsgEl.style.color = "";
-            scoreMsgEl.textContent = "[+] Score saved to High Scores leaderboard!";
-        } else {
-            const oldRecord = scores[existingIndex];
-            const oldParts = oldRecord.marks.split("/").map(n => parseInt(n.trim(), 10));
-            const oldObtained = oldParts[0] || 0;
-            const oldTotal = oldParts[1] || total;
-            const oldStr = `${oldObtained}/${oldTotal}`;
-            const newStr = `${quizScore}/${total}`;
-            const oldRatio = oldTotal > 0 ? oldObtained / oldTotal : 0;
-            const newRatio = total > 0 ? quizScore / total : 0;
-
-            if (newRatio > oldRatio || (newRatio === oldRatio && quizScore > oldObtained)) {
-                scores[existingIndex] = {
-                    name: studentName,
+            // Insert the fresh record
+            const { error: insError } = await db
+                .from("quiz_results")
+                .insert([{
+                    student_name: studentName,
                     subject: activeSubject,
-                    marks: `${quizScore} / ${total}`,
-                    percent: `${percentage}%`,
-                    grade: grade
-                };
-                saveHighScores(scores);
-                scoreMsgEl.className = "alert alert-success";
-                scoreMsgEl.style.color = "#00e676";
-                scoreMsgEl.textContent = `New High Score! Previous score (${oldStr}) updated to ${newStr}.`;
-            } else {
-                scoreMsgEl.className = "alert alert-warning";
-                scoreMsgEl.style.color = "var(--yellow)";
-                scoreMsgEl.textContent = `Score not updated. Your previous best score (${oldStr}) is saved!`;
-            }
-        }
+                    marks: marksStr,
+                    percentage: percentStr,
+                    grade: grade,
+                    user_token: USER_TOKEN
+                }]);
 
-        showScreen("screen-result");
+            if (insError) throw insError;
+
+            document.getElementById("res-name").textContent = studentName;
+            document.getElementById("res-subject").textContent = activeSubject;
+            document.getElementById("res-marks").textContent = marksStr;
+            document.getElementById("res-percent").textContent = percentStr;
+            document.getElementById("res-grade").textContent = grade;
+
+            const statusEl = document.getElementById("res-status");
+            statusEl.textContent = status;
+            statusEl.style.color = status === "PASS" ? "var(--green)" : "var(--red)";
+
+            const scoreMsgEl = document.getElementById("res-score-msg");
+            scoreMsgEl.className = "alert alert-success";
+            scoreMsgEl.style.display = "block";
+            scoreMsgEl.textContent = isRetakeOverwrite
+                ? "[✓] Previous record replaced and your new data is saved!"
+                : "[✓] Your data is saved!";
+
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = origText;
+            showScreen("screen-result");
+        } catch (err) {
+            console.error("Save error:", err);
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = origText;
+            showAlert("submit-alert", "[!] Network Error: Could not save your result. Please check your internet and try again.", "error");
+        }
     }
-    function openHighScores() {
-        const scores = getHighScores();
+
+    // ==========================================
+    // 6. USER PRIVATE RECORDS (MY QUIZ RECORDS)
+    // ==========================================
+    async function openHighScores() {
+        hideAlert("scores-alert");
         const tbody = document.getElementById("scores-tbody");
-        tbody.innerHTML = "";
-
-        if (scores.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color: var(--text-muted);">No high score records found yet!</td></tr>`;
-        } else {
-            scores.forEach(s => {
-                const tr = document.createElement("tr");
-                const gradeColor = s.grade === "A" ? "var(--cyan)" : "var(--text-main)";
-                tr.innerHTML = `
-                    <td>${escapeHTML(s.name)}</td>
-                    <td>${escapeHTML(s.subject)}</td>
-                    <td>${escapeHTML(s.marks)}</td>
-                    <td>${escapeHTML(s.percent)}</td>
-                    <td style="color:${gradeColor}; font-weight:700;">${escapeHTML(s.grade)}</td>
-                `;
-                tbody.appendChild(tr);
-            });
-        }
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color: var(--cyan);">Loading your records...</td></tr>`;
         showScreen("screen-scores");
-    }
 
-    function clearHighScores() {
-        if (confirm("Are you sure you want to clear all High Score records?")) {
-            localStorage.removeItem("cpp_quiz_high_scores");
-            openHighScores();
+        try {
+            const { data, error } = await db
+                .from("quiz_results")
+                .select("*")
+                .eq("user_token", USER_TOKEN)
+                .order("created_at", { ascending: false });
+
+            if (error) throw error;
+
+            tbody.innerHTML = "";
+            if (!data || data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color: var(--text-muted);">No quiz records found on this browser yet!</td></tr>`;
+                document.getElementById("btn-clear-scores").style.display = "none";
+            } else {
+                document.getElementById("btn-clear-scores").style.display = "inline-flex";
+                data.forEach(s => {
+                    const tr = document.createElement("tr");
+                    const gradeColor = s.grade === "A" ? "var(--cyan)" : "var(--text-main)";
+                    tr.innerHTML = `
+                        <td>${escapeHTML(s.student_name)}</td>
+                        <td>${escapeHTML(s.subject)}</td>
+                        <td>${escapeHTML(s.marks)}</td>
+                        <td>${escapeHTML(s.percentage)}</td>
+                        <td style="color:${gradeColor}; font-weight:700;">${escapeHTML(s.grade)}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+        } catch (err) {
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color: var(--red);">Failed to load records. Check internet connection.</td></tr>`;
         }
     }
 
+    async function clearHighScores() {
+        if (!confirm("Are you sure you want to permanently delete all your quiz records from this browser?")) return;
+
+        const btn = document.getElementById("btn-clear-scores");
+        btn.disabled = true;
+        btn.textContent = "Deleting...";
+
+        try {
+            const { error } = await db
+                .from("quiz_results")
+                .delete()
+                .eq("user_token", USER_TOKEN);
+
+            if (error) throw error;
+
+            btn.disabled = false;
+            btn.textContent = "Clear My Records";
+            await openHighScores();
+            showAlert("scores-alert", "[✓] Your quiz records have been permanently deleted!", "success");
+        } catch (err) {
+            btn.disabled = false;
+            btn.textContent = "Clear My Records";
+            showAlert("scores-alert", "[!] Error deleting records. Please try again.", "error");
+        }
+    }
+    // ==========================================
+    // 7. ADMIN PANEL & CUSTOM QUESTIONS (SUPABASE)
+    // ==========================================
     function openAdminLogin() {
         loginAttempts = 0;
         document.getElementById("admin-pass-input").value = "";
@@ -1088,7 +1343,7 @@
         showScreen("screen-admin-add");
     }
 
-    function saveNewQuestion() {
+    async function saveNewQuestion() {
         const qText = document.getElementById("new-q-text").value.trim();
         const optA = document.getElementById("new-opt-a").value.trim();
         const optB = document.getElementById("new-opt-b").value.trim();
@@ -1099,40 +1354,56 @@
         if (!qText) return showAlert("add-q-alert", "[!] Error: Question statement cannot be empty!", "error");
         if (!optA || !optB || !optC || !optD) return showAlert("add-q-alert", "[!] Error: All options (A, B, C, D) are required!", "error");
 
-        const opts = [optA.toLowerCase(), optB.toLowerCase(), optC.toLowerCase(), optD.toLowerCase()];
-        const uniqueOpts = new Set(opts);
+        const uniqueOpts = new Set([optA.toLowerCase(), optB.toLowerCase(), optC.toLowerCase(), optD.toLowerCase()]);
         if (uniqueOpts.size !== 4) {
             return showAlert("add-q-alert", "[!] Error: Duplicate option detected! Options A, B, C, and D must all be unique.", "error");
         }
 
         if (!correct) return showAlert("add-q-alert", "[!] Error: Please select the Correct Option (A/B/C/D).", "error");
 
-        const customList = getCustomQuestions();
-        customList.push({
-            id: Date.now(),
-            subject: activeSubject,
-            text: qText,
-            optA, optB, optC, optD,
-            correct
-        });
-        saveCustomQuestions(customList);
+        const btn = document.getElementById("btn-save-new-q");
+        const origText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = "Saving Question...";
 
-        showAlert("add-q-alert", "[✓] Question saved successfully! You can add another or go back.", "success");
-        document.getElementById("new-q-text").value = "";
-        document.getElementById("new-opt-a").value = "";
-        document.getElementById("new-opt-b").value = "";
-        document.getElementById("new-opt-c").value = "";
-        document.getElementById("new-opt-d").value = "";
-        document.getElementById("new-correct").value = "";
+        try {
+            const { error } = await db
+                .from("custom_questions")
+                .insert([{
+                    subject: activeSubject,
+                    question_text: qText,
+                    opt_a: optA,
+                    opt_b: optB,
+                    opt_c: optC,
+                    opt_d: optD,
+                    correct_opt: correct
+                }]);
+
+            if (error) throw error;
+
+            btn.disabled = false;
+            btn.textContent = origText;
+            showAlert("add-q-alert", "[✓] Question saved successfully! Available globally for all students.", "success");
+            document.getElementById("new-q-text").value = "";
+            document.getElementById("new-opt-a").value = "";
+            document.getElementById("new-opt-b").value = "";
+            document.getElementById("new-opt-c").value = "";
+            document.getElementById("new-opt-d").value = "";
+            document.getElementById("new-correct").value = "";
+        } catch (err) {
+            btn.disabled = false;
+            btn.textContent = origText;
+            showAlert("add-q-alert", "[!] Error saving question. Check your internet connection.", "error");
+        }
     }
 
-    function openViewQuestionsScreen(subject) {
+    async function openViewQuestionsScreen(subject) {
         document.getElementById("view-q-header").textContent = `VIEW ${subject.toUpperCase()} QUESTIONS`;
         showScreen("screen-admin-view");
-        renderViewQuestions("default");
+        await renderViewQuestions("default");
     }
 
-    function renderViewQuestions(mode) {
+    async function renderViewQuestions(mode) {
         hideAlert("view-q-alert");
         const container = document.getElementById("view-q-container");
         container.innerHTML = "";
@@ -1163,7 +1434,12 @@
                     </div>`;
             });
         } else {
-            const customList = getCustomQuestions().filter(q => q.subject === activeSubject);
+            container.innerHTML = `<p style="color: var(--cyan);">Loading custom questions...</p>`;
+            const allCustom = await fetchAllCustomQuestions();
+            cachedCustomQuestions = allCustom;
+            const customList = allCustom.filter(q => q.subject === activeSubject);
+            container.innerHTML = "";
+
             if (customList.length === 0) {
                 container.innerHTML = `
                     <div class="q-item-box" style="text-align:center;">
@@ -1195,9 +1471,11 @@
             });
         }
     }
+    // ==========================================
+    // 8. EDIT & DELETE CUSTOM QUESTIONS (SUPABASE)
+    // ==========================================
     function openEditQuestion(id) {
-        const customList = getCustomQuestions();
-        const q = customList.find(item => item.id === id);
+        const q = cachedCustomQuestions.find(item => item.id === id);
         if (!q) return;
 
         editingQuestionId = id;
@@ -1211,7 +1489,7 @@
         showScreen("screen-admin-edit");
     }
 
-    function updateCustomQuestion() {
+    async function updateCustomQuestion() {
         const qText = document.getElementById("edit-q-text").value.trim();
         const optA = document.getElementById("edit-opt-a").value.trim();
         const optB = document.getElementById("edit-opt-b").value.trim();
@@ -1228,29 +1506,53 @@
             return showAlert("edit-q-alert", "[!] Error: Options A, B, C, and D must be unique!", "error");
         }
 
-        const customList = getCustomQuestions();
-        const idx = customList.findIndex(item => item.id === editingQuestionId);
-        if (idx !== -1) {
-            customList[idx] = { ...customList[idx], text: qText, optA, optB, optC, optD, correct };
-            saveCustomQuestions(customList);
+        const btn = document.getElementById("btn-update-q");
+        const origText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = "Updating...";
+
+        try {
+            const { error } = await db
+                .from("custom_questions")
+                .update({
+                    question_text: qText,
+                    opt_a: optA,
+                    opt_b: optB,
+                    opt_c: optC,
+                    opt_d: optD,
+                    correct_opt: correct
+                })
+                .eq("id", editingQuestionId);
+
+            if (error) throw error;
+
+            btn.disabled = false;
+            btn.textContent = origText;
+            await backToCustomView();
+            showAlert("view-q-alert", "[+] Question updated successfully!", "success");
+        } catch (err) {
+            btn.disabled = false;
+            btn.textContent = origText;
+            showAlert("edit-q-alert", "[!] Error updating question. Check internet connection.", "error");
         }
-
-        backToCustomView();
-        showAlert("view-q-alert", "[+] Question updated successfully!", "success");
     }
 
-    function backToCustomView() {
+    async function backToCustomView() {
         showScreen("screen-admin-view");
-        renderViewQuestions("custom");
+        await renderViewQuestions("custom");
     }
 
-    function openDeleteQuestionsScreen(subject) {
+    async function openDeleteQuestionsScreen(subject) {
         document.getElementById("del-q-header").textContent = `DELETE QUESTION (${subject})`;
         hideAlert("del-q-alert");
         const container = document.getElementById("del-q-container");
-        container.innerHTML = "";
+        container.innerHTML = `<p style="color: var(--cyan);">Loading questions...</p>`;
+        document.getElementById("btn-delete-all").style.display = "none";
+        showScreen("screen-admin-delete");
 
-        const customList = getCustomQuestions().filter(q => q.subject === subject);
+        const allCustom = await fetchAllCustomQuestions();
+        const customList = allCustom.filter(q => q.subject === subject);
+        container.innerHTML = "";
         document.getElementById("btn-delete-all").style.display = customList.length > 0 ? "inline-flex" : "none";
 
         if (customList.length === 0) {
@@ -1266,29 +1568,118 @@
                 container.appendChild(row);
             });
         }
-        showScreen("screen-admin-delete");
     }
 
-    function deleteSingleCustomQuestion(id, sourceScreen) {
+    async function deleteSingleCustomQuestion(id, sourceScreen) {
         if (!confirm("Are you sure you want to delete this question?")) return;
-        const updated = getCustomQuestions().filter(q => q.id !== id);
-        saveCustomQuestions(updated);
 
-        if (sourceScreen === "view") {
-            renderViewQuestions("custom");
-            showAlert("view-q-alert", "[+] Question deleted successfully!", "success");
-        } else {
-            openDeleteQuestionsScreen(activeSubject);
-            showAlert("del-q-alert", "[+] Question deleted successfully!", "success");
+        try {
+            const { error } = await db
+                .from("custom_questions")
+                .delete()
+                .eq("id", id);
+
+            if (error) throw error;
+
+            if (sourceScreen === "view") {
+                await renderViewQuestions("custom");
+                showAlert("view-q-alert", "[+] Question deleted successfully!", "success");
+            } else {
+                await openDeleteQuestionsScreen(activeSubject);
+                showAlert("del-q-alert", "[+] Question deleted successfully!", "success");
+            }
+        } catch (err) {
+            alert("[!] Error deleting question. Check your internet connection.");
         }
     }
 
-    function deleteAllSubjectQuestions() {
+    async function deleteAllSubjectQuestions() {
         if (!confirm(`Are you sure you want to delete ALL custom questions in ${activeSubject}?`)) return;
-        const updated = getCustomQuestions().filter(q => q.subject !== activeSubject);
-        saveCustomQuestions(updated);
-        openDeleteQuestionsScreen(activeSubject);
-        showAlert("del-q-alert", `[+] All custom questions for ${activeSubject} deleted!`, "success");
+
+        try {
+            const { error } = await db
+                .from("custom_questions")
+                .delete()
+                .eq("subject", activeSubject);
+
+            if (error) throw error;
+
+            await openDeleteQuestionsScreen(activeSubject);
+            showAlert("del-q-alert", `[+] All custom questions for ${activeSubject} deleted!`, "success");
+        } catch (err) {
+            showAlert("del-q-alert", "[!] Error deleting questions. Check your internet connection.", "error");
+        }
+    }
+
+    // ==========================================
+    // 9. ADMIN GLOBAL RESULTS VIEW & MANAGEMENT
+    // ==========================================
+    async function openAdminAllResults() {
+        document.getElementById("admin-subject-filter").value = "ALL";
+        hideAlert("admin-res-alert");
+        showScreen("screen-admin-results");
+        await loadAdminAllResults();
+    }
+
+    async function loadAdminAllResults() {
+        const filterSub = document.getElementById("admin-subject-filter").value;
+        const tbody = document.getElementById("admin-res-tbody");
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color: var(--cyan);">Loading all students results...</td></tr>`;
+
+        try {
+            let query = db
+                .from("quiz_results")
+                .select("*")
+                .order("created_at", { ascending: false });
+
+            if (filterSub !== "ALL") {
+                query = query.eq("subject", filterSub);
+            }
+
+            const { data, error } = await query;
+            if (error) throw error;
+
+            tbody.innerHTML = "";
+            if (!data || data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color: var(--text-muted);">No student records found!</td></tr>`;
+                return;
+            }
+
+            data.forEach(row => {
+                const tr = document.createElement("tr");
+                const gradeColor = row.grade === "A" ? "var(--cyan)" : "var(--text-main)";
+                tr.innerHTML = `
+                    <td>${escapeHTML(row.student_name)}</td>
+                    <td>${escapeHTML(row.subject)}</td>
+                    <td>${escapeHTML(row.marks)}</td>
+                    <td>${escapeHTML(row.percentage)}</td>
+                    <td style="color:${gradeColor}; font-weight:700;">${escapeHTML(row.grade)}</td>
+                    <td style="font-size:0.82rem; color:var(--text-muted);">${formatDateTime(row.created_at)}</td>
+                    <td><button class="btn btn-danger btn-sm" onclick="adminDeleteStudentResult(${row.id})">Delete</button></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        } catch (err) {
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color: var(--red);">Failed to load results. Check internet connection.</td></tr>`;
+        }
+    }
+
+    async function adminDeleteStudentResult(recordId) {
+        if (!confirm("Admin Action: Permanently delete this student's record from Supabase?")) return;
+
+        try {
+            const { error } = await db
+                .from("quiz_results")
+                .delete()
+                .eq("id", recordId);
+
+            if (error) throw error;
+
+            await loadAdminAllResults();
+            showAlert("admin-res-alert", "[+] Student record deleted from database!", "success");
+        } catch (err) {
+            showAlert("admin-res-alert", "[!] Error deleting record.", "error");
+        }
     }
 </script>
 </body>
