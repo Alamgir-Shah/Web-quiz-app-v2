@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>C++ Programming Quiz System - Group 7</title>
-    <script src="https://jsdelivr.net"></script>
+
     <style>
         :root {
             --bg-dark: #0f172a;
@@ -767,9 +767,70 @@
     // ==========================================
     // 1. SUPABASE CONNECTION & USER TOKEN SETUP
     // ==========================================
-    const SUPABASE_URL = "https://supabase.co";
+const SUPABASE_URL = "https://lkbubfadmxctxkxzcjua.supabase.co";
     const SUPABASE_KEY = "sb_publishable__B_sYi6PkIRiJzmJ5_HWCw_lHalO7Bt";
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const db = {
+        from(table) {
+            const headers = {
+                "apikey": SUPABASE_KEY,
+                "Authorization": "Bearer " + SUPABASE_KEY,
+                "Content-Type": "application/json",
+                "Prefer": "return=representation"
+            };
+            let filters = [];
+            let orderBy = "";
+            let limitCount = "";
+
+            const builder = {
+                eq(col, val) { filters.push(`${col}=eq.${encodeURIComponent(val)}`); return builder; },
+                order(col, opts = {}) { orderBy = `order=${col}.${opts.ascending === false ? "desc" : "asc"}`; return builder; },
+                limit(n) { limitCount = `limit=${n}`; return builder; },
+                select() { return builder; },
+                async then(resolve) {
+                    const params = [...filters, orderBy, limitCount].filter(Boolean).join("&");
+                    const url = `${SUPABASE_URL}/rest/v1/${table}${params ? "?" + params : ""}`;
+                    try {
+                        const res = await fetch(url, { method: "GET", headers });
+                        const data = await res.json();
+                        resolve({ data: res.ok ? data : null, error: res.ok ? null : data });
+                    } catch (err) { resolve({ data: null, error: err }); }
+                },
+                async insert(rows) {
+                    try {
+                        const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}`, { method: "POST", headers, body: JSON.stringify(rows) });
+                        const data = await res.json();
+                        return { data: res.ok ? data : null, error: res.ok ? null : data };
+                    } catch (err) { return { data: null, error: err }; }
+                },
+                update(values) {
+                    return {
+                        async eq(col, val) {
+                            try {
+                                const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${col}=eq.${encodeURIComponent(val)}`, { method: "PATCH", headers, body: JSON.stringify(values) });
+                                return { error: res.ok ? null : await res.json() };
+                            } catch (err) { return { error: err }; }
+                        }
+                    };
+                },
+                delete() {
+                    const delFilters = [];
+                    const delBuilder = {
+                        eq(col, val) { delFilters.push(`${col}=eq.${encodeURIComponent(val)}`); return delBuilder; },
+                        async then(resolve) {
+                            const url = `${SUPABASE_URL}/rest/v1/${table}?${delFilters.join("&")}`;
+                            try {
+                                const res = await fetch(url, { method: "DELETE", headers });
+                                resolve({ error: res.ok ? null : await res.json() });
+                            } catch (err) { resolve({ error: err }); }
+                        }
+                    };
+                    return delBuilder;
+                }
+            };
+            return builder;
+        }
+    };
 
     // Generate or retrieve unique hidden token per browser
     function getUserToken() {
