@@ -197,7 +197,6 @@
         input:focus, textarea:focus, select:focus {
             border-color: var(--cyan);
         }
-
         .alert {
             padding: 12px 15px;
             border-radius: 8px;
@@ -571,7 +570,8 @@
             </button>
         </div>
     </div>
-       <!-- 8. ADMIN PANEL MENU -->
+
+    <!-- 8. ADMIN PANEL MENU -->
     <div id="screen-admin-panel" class="screen">
         <h3 style="color: var(--cyan); margin-bottom: 15px;">ADMIN PANEL - MANAGE QUIZ</h3>
         <div class="menu-grid">
@@ -592,10 +592,9 @@
             </button>
         </div>
     </div>
-
     <!-- 9. ADD NEW QUESTION SCREEN -->
     <div id="screen-admin-add" class="screen">
-        <h3 id="add-q-header" style="color: var(--yellow); margin-bottom: 15px;">ADD NEW QUESTION</h3>
+        <h3 id="add-q-header" style="color: var(--cyan); margin-bottom: 15px;">ADD NEW QUESTION</h3>
         <div id="add-q-alert" class="alert"></div>
 
         <div class="form-group">
@@ -604,19 +603,19 @@
         </div>
         <div class="form-group">
             <label>Option A:</label>
-            <input type="text" id="new-opt-a" placeholder="Option A">
+            <input type="text" id="new-opt-a" placeholder="Option A" autocomplete="off">
         </div>
         <div class="form-group">
             <label>Option B:</label>
-            <input type="text" id="new-opt-b" placeholder="Option B">
+            <input type="text" id="new-opt-b" placeholder="Option B" autocomplete="off">
         </div>
         <div class="form-group">
             <label>Option C:</label>
-            <input type="text" id="new-opt-c" placeholder="Option C">
+            <input type="text" id="new-opt-c" placeholder="Option C" autocomplete="off">
         </div>
         <div class="form-group">
             <label>Option D:</label>
-            <input type="text" id="new-opt-d" placeholder="Option D">
+            <input type="text" id="new-opt-d" placeholder="Option D" autocomplete="off">
         </div>
         <div class="form-group">
             <label>Correct Option (A/B/C/D):</label>
@@ -669,19 +668,19 @@
         </div>
         <div class="form-group">
             <label>Option A:</label>
-            <input type="text" id="edit-opt-a">
+            <input type="text" id="edit-opt-a" autocomplete="off">
         </div>
         <div class="form-group">
             <label>Option B:</label>
-            <input type="text" id="edit-opt-b">
+            <input type="text" id="edit-opt-b" autocomplete="off">
         </div>
         <div class="form-group">
             <label>Option C:</label>
-            <input type="text" id="edit-opt-c">
+            <input type="text" id="edit-opt-c" autocomplete="off">
         </div>
         <div class="form-group">
             <label>Option D:</label>
-            <input type="text" id="edit-opt-d">
+            <input type="text" id="edit-opt-d" autocomplete="off">
         </div>
         <div class="form-group">
             <label>Correct Option:</label>
@@ -731,6 +730,7 @@
             <table>
                 <thead>
                     <tr>
+                        <th>User ID</th>
                         <th>Student Name</th>
                         <th>Subject</th>
                         <th>Marks</th>
@@ -767,7 +767,7 @@
     // ==========================================
     // 1. SUPABASE CONNECTION & USER TOKEN SETUP
     // ==========================================
-const SUPABASE_URL = "https://ilxbufdadmxcxixkzjja.supabase.co";
+const SUPABASE_URL = "https://supabase.co";
 
     const SUPABASE_KEY = "sb_publishable__B_sYi6PkIRiJzmJ5_HWCw_lHalO7Bt";
 
@@ -900,7 +900,7 @@ const SUPABASE_URL = "https://ilxbufdadmxcxixkzjja.supabase.co";
             .replace(/</g, "&lt;")
             .replace(/>/g, "&gt;")
             .replace(/"/g, "&quot;")
-            .replace(/'/g, "&#39;");
+            .replace(/'/g, "'");
     }
 
     function formatDateTime(isoStr) {
@@ -937,12 +937,8 @@ const SUPABASE_URL = "https://ilxbufdadmxcxixkzjja.supabase.co";
 
     function exitSystem() {
         if (confirm("Are you sure you want to exit the Quiz System?")) {
-            document.body.innerHTML = `
-                <div class="container" style="text-align:center;">
-                    <h2 style="color: var(--cyan); margin-bottom: 12px;">Exiting Program. Goodbye!</h2>
-                    <p style="color: var(--text-muted); margin-bottom: 20px;">Group 7 - C++ Quiz System Session Ended.</p>
-                    <button class="btn btn-primary" onclick="location.reload()">Restart System</button>
-                </div>`;
+            window.close();
+            window.location.replace("about:blank");
         }
     }
     // ==========================================
@@ -954,8 +950,8 @@ const SUPABASE_URL = "https://ilxbufdadmxcxixkzjja.supabase.co";
 
         const nameBox = document.getElementById("student-name-box");
         const title = document.getElementById("subject-screen-title");
-        const btnContainer = document.getElementById("subject-buttons-list");
-        btnContainer.innerHTML = "";
+        const listDiv = document.getElementById("subject-buttons-list");
+        listDiv.innerHTML = "";
 
         if (flow === "quiz") {
             title.textContent = "START QUIZ - SELECT SUBJECT";
@@ -963,31 +959,26 @@ const SUPABASE_URL = "https://ilxbufdadmxcxixkzjja.supabase.co";
             const savedName = localStorage.getItem("cpp_quiz_student_name") || "";
             document.getElementById("student-name").value = savedName;
         } else {
-            title.textContent = "ADMIN PANEL - SELECT SUBJECT";
+            title.textContent = "SELECT SUBJECT";
             nameBox.style.display = "none";
         }
 
-        SUBJECTS.forEach((sub, idx) => {
+        const options = flow === "quiz" ? [...SUBJECTS, "All Subjects"] : SUBJECTS;
+
+        options.forEach((sub, idx) => {
             const btn = document.createElement("button");
             btn.className = "btn";
-            btn.innerHTML = `<span class="num">${idx + 1}.</span> ${sub}`;
+            const label = sub === "All Subjects" ? "All Subjects (Random Mix)" : sub;
+            btn.innerHTML = `<span class="num">${idx + 1}.</span> ${escapeHTML(label)}`;
             btn.onclick = () => handleSubjectChoice(sub, btn);
-            btnContainer.appendChild(btn);
+            listDiv.appendChild(btn);
         });
-
-        if (flow === "quiz") {
-            const allBtn = document.createElement("button");
-            allBtn.className = "btn";
-            allBtn.innerHTML = `<span class="num">5.</span> All Subjects (Random Mix)`;
-            allBtn.onclick = () => handleSubjectChoice("All Subjects", allBtn);
-            btnContainer.appendChild(allBtn);
-        }
 
         const backBtn = document.createElement("button");
         backBtn.className = "btn btn-danger";
-        backBtn.innerHTML = `<span class="num">0.</span> ${flow === "quiz" ? "Back to Main Menu" : "Back to Admin Panel"}`;
+        backBtn.innerHTML = `<span class="num">0.</span> Back`;
         backBtn.onclick = () => showScreen(flow === "quiz" ? "screen-main" : "screen-admin-panel");
-        btnContainer.appendChild(backBtn);
+        listDiv.appendChild(backBtn);
 
         showScreen("screen-subject");
     }
@@ -996,9 +987,9 @@ const SUPABASE_URL = "https://ilxbufdadmxcxixkzjja.supabase.co";
         if (currentFlow === "quiz") {
             const nameVal = document.getElementById("student-name").value.trim();
             if (!nameVal) {
-                showAlert("subject-alert", "[!] Error: Please enter your name before selecting a subject!", "error");
-                return;
+                return showAlert("subject-alert", "[!] Please enter your name before selecting a subject!", "error");
             }
+
             studentName = nameVal;
             localStorage.setItem("cpp_quiz_student_name", studentName);
             activeSubject = subject;
@@ -1220,6 +1211,7 @@ const SUPABASE_URL = "https://ilxbufdadmxcxixkzjja.supabase.co";
             }
         }, 1300);
     }
+
     // ==========================================
     // 5. RESULT CARD & SUPABASE SAVE / OVERWRITE
     // ==========================================
@@ -1362,6 +1354,8 @@ const SUPABASE_URL = "https://ilxbufdadmxcxixkzjja.supabase.co";
             showAlert("scores-alert", "[!] Error deleting records. Please try again.", "error");
         }
     }
+
+
     // ==========================================
     // 7. ADMIN PANEL & CUSTOM QUESTIONS (SUPABASE)
     // ==========================================
@@ -1394,7 +1388,7 @@ const SUPABASE_URL = "https://ilxbufdadmxcxixkzjja.supabase.co";
     }
 
     function openAddQuestionForm(subject) {
-        document.getElementById("add-q-header").textContent = `ADD NEW QUESTION (${subject})`;
+        document.getElementById("add-q-header").textContent = `ADD NEW ${subject.toUpperCase()} QUESTION`;
         hideAlert("add-q-alert");
         document.getElementById("new-q-text").value = "";
         document.getElementById("new-opt-a").value = "";
@@ -1565,7 +1559,7 @@ const SUPABASE_URL = "https://ilxbufdadmxcxixkzjja.supabase.co";
 
         const uniqueOpts = new Set([optA.toLowerCase(), optB.toLowerCase(), optC.toLowerCase(), optD.toLowerCase()]);
         if (uniqueOpts.size !== 4) {
-            return showAlert("edit-q-alert", "[!] Error: Options A, B, C, and D must be unique!", "error");
+            return showAlert("edit-q-alert", "[!] Error: Duplicate option detected! Options A, B, C, and D must all be unique.", "error");
         }
 
         const btn = document.getElementById("btn-update-q");
@@ -1590,12 +1584,13 @@ const SUPABASE_URL = "https://ilxbufdadmxcxixkzjja.supabase.co";
 
             btn.disabled = false;
             btn.textContent = origText;
-            await backToCustomView();
-            showAlert("view-q-alert", "[+] Question updated successfully!", "success");
+            showScreen("screen-admin-view");
+            await renderViewQuestions("custom");
+            showAlert("view-q-alert", "[✓] Question updated successfully!", "success");
         } catch (err) {
             btn.disabled = false;
             btn.textContent = origText;
-            showAlert("edit-q-alert", "[!] Error updating question. Check internet connection.", "error");
+            showAlert("edit-q-alert", "[!] Error updating question. Check your internet connection.", "error");
         }
     }
 
@@ -1622,10 +1617,19 @@ const SUPABASE_URL = "https://ilxbufdadmxcxixkzjja.supabase.co";
         } else {
             customList.forEach((q, i) => {
                 const row = document.createElement("div");
-                row.className = "q-item-box flex-between";
+                row.className = "q-item-box";
                 row.innerHTML = `
-                    <div><strong style="color: var(--yellow);">${i + 1}.</strong> ${escapeHTML(q.text)}</div>
-                    <button class="btn btn-danger btn-sm" onclick="deleteSingleCustomQuestion(${q.id}, 'delete')">Delete</button>
+                    <div class="flex-between" style="margin-bottom: 8px;">
+                        <h4 style="margin-bottom: 0;">Q${i + 1}. ${escapeHTML(q.text)}</h4>
+                        <button class="btn btn-danger btn-sm" onclick="deleteSingleCustomQuestion(${q.id}, 'delete')">Delete</button>
+                    </div>
+                    <div class="q-item-opts">
+                        <div>A) ${escapeHTML(q.optA)}</div>
+                        <div>B) ${escapeHTML(q.optB)}</div>
+                        <div>C) ${escapeHTML(q.optC)}</div>
+                        <div>D) ${escapeHTML(q.optD)}</div>
+                    </div>
+                    <div class="badge-correct">[Correct Answer: ${escapeHTML(q.correct)}]</div>
                 `;
                 container.appendChild(row);
             });
@@ -1672,7 +1676,6 @@ const SUPABASE_URL = "https://ilxbufdadmxcxixkzjja.supabase.co";
             showAlert("del-q-alert", "[!] Error deleting questions. Check your internet connection.", "error");
         }
     }
-
     // ==========================================
     // 9. ADMIN GLOBAL RESULTS VIEW & MANAGEMENT
     // ==========================================
@@ -1686,7 +1689,7 @@ const SUPABASE_URL = "https://ilxbufdadmxcxixkzjja.supabase.co";
     async function loadAdminAllResults() {
         const filterSub = document.getElementById("admin-subject-filter").value;
         const tbody = document.getElementById("admin-res-tbody");
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color: var(--cyan);">Loading all students results...</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color: var(--cyan);">Loading all students results...</td></tr>`;
 
         try {
             let query = db
@@ -1703,14 +1706,16 @@ const SUPABASE_URL = "https://ilxbufdadmxcxixkzjja.supabase.co";
 
             tbody.innerHTML = "";
             if (!data || data.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color: var(--text-muted);">No student records found!</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color: var(--text-muted);">No student records found!</td></tr>`;
                 return;
             }
 
             data.forEach(row => {
                 const tr = document.createElement("tr");
                 const gradeColor = row.grade === "A" ? "var(--cyan)" : "var(--text-main)";
+                const maskedToken = row.user_token ? `${escapeHTML(row.user_token.substring(0, 8))}...` : "N/A";
                 tr.innerHTML = `
+                    <td style="font-family: monospace; color: var(--text-muted);">${maskedToken}</td>
                     <td>${escapeHTML(row.student_name)}</td>
                     <td>${escapeHTML(row.subject)}</td>
                     <td>${escapeHTML(row.marks)}</td>
@@ -1722,7 +1727,7 @@ const SUPABASE_URL = "https://ilxbufdadmxcxixkzjja.supabase.co";
                 tbody.appendChild(tr);
             });
         } catch (err) {
-            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color: var(--red);">Failed to load results. Check internet connection.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color: var(--red);">Failed to load results. Check internet connection.</td></tr>`;
         }
     }
 
