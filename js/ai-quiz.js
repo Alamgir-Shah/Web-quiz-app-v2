@@ -66,9 +66,6 @@ function selectAIDifficulty(mode, level) {
 // ==========================================
 // 2. WEBHOOK FETCH & NORMALIZATION HELPER
 // ==========================================
-// ==========================================
-// 2. WEBHOOK FETCH & NORMALIZATION HELPER
-// ==========================================
 async function fetchMCQsFromWebhook(payload) {
     if (!WEBHOOK_URL || WEBHOOK_URL === "PASTE_YOUR_MAKE_COM_WEBHOOK_URL_HERE") {
         throw new Error("WEBHOOK_NOT_SET");
@@ -76,7 +73,7 @@ async function fetchMCQsFromWebhook(payload) {
 
     const res = await fetch(WEBHOOK_URL, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "text/plain;charset=UTF-8" },
         body: JSON.stringify(payload)
     });
 
