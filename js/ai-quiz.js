@@ -73,7 +73,7 @@ async function fetchMCQsFromWebhook(payload) {
 
     const res = await fetch(WEBHOOK_URL, {
         method: "POST",
-        headers: { "Content-Type": "text/plain;charset=UTF-8" },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
     });
 
