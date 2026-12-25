@@ -399,70 +399,115 @@
         </div>
     </div>
     <!-- 15. ADMIN AI QUESTION GENERATOR SCREEN -->
-    <div id="screen-ai-admin" class="screen">
-        <h3 style="color: var(--cyan); margin-bottom: 15px;">✨ AI QUESTION GENERATOR - REVIEW &amp; EDIT MCQS</h3>
-        <div id="ai-admin-alert" class="alert"></div>
-
-        <div class="form-group">
-            <label for="ai-admin-subject">Target Subject:</label>
-            <select id="ai-admin-subject">
-                <option value="C++ Programming">C++ Programming</option>
-                <option value="Computer Fundamentals">Computer Fundamentals</option>
-                <option value="Artificial Intelligence">Artificial Intelligence</option>
-                <option value="ICT">ICT</option>
-            </select>
-        </div>
-
-        <div class="form-group">
-            <label for="ai-admin-topic">Topic Name:</label>
-            <input type="text" id="ai-admin-topic" placeholder="e.g., C++ Loops, Pointers, Binary Number System">
-        </div>
-
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;">
-            <div class="form-group" style="margin-bottom: 0;">
-                <label for="ai-admin-difficulty">Difficulty:</label>
-                <select id="ai-admin-difficulty">
-                    <option value="Easy">Easy</option>
-                    <option value="Medium" selected>Medium</option>
-                    <option value="Hard">Hard</option>
-                </select>
-            </div>
-            <div class="form-group" style="margin-bottom: 0;">
-                <label for="ai-admin-count">Count:</label>
-                <select id="ai-admin-count">
-                    <option value="5">5 MCQs</option>
-                    <option value="10" selected>10 MCQs</option>
-                    <option value="15">15 MCQs</option>
-                </select>
-            </div>
-        </div>
-
-        <div style="display: grid; gap: 10px; margin-bottom: 20px;">
-            <button id="btn-generate-admin-ai" class="btn btn-primary" onclick="generateAdminAIMCQPreview()">
-                Generate MCQs with AI ✨
-            </button>
-        </div>
-
-        <div id="ai-admin-preview-section" style="display: none;">
-            <div class="flex-between" style="margin-bottom: 12px;">
-                <h4 style="color: var(--yellow);">AI GENERATED MCQS PREVIEW (<span id="ai-admin-preview-count">0</span> Questions)</h4>
-                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                    <button id="btn-regen-all-ai" class="btn btn-sm" style="border-color: var(--cyan);" onclick="generateAdminAIMCQPreview()">🔄 Regenerate All</button>
-                    <button type="button" class="btn btn-sm" onclick="addBlankAIMCQToPreview()">+ Add Question</button>
-                </div>
-            </div>
-
-            <div id="ai-admin-preview-list"></div>
-
-            <button id="btn-save-all-ai-supabase" class="btn btn-success" style="margin-top: 12px; margin-bottom: 12px;" onclick="saveAllApprovedAIToSupabase()">
-                Save All Approved to Supabase (Live) ✓
-            </button>
-        </div>
-
-        <button class="btn btn-danger" onclick="showScreen('screen-admin-panel')">
-            <span class="num">0.</span> Back to Admin Panel
-        </button>
+<!-- 15. ADMIN AI QUESTION GENERATOR & STUDIO SCREEN -->
+<div id="screen-ai-admin" class="screen">
+  <div class="flex-between" style="margin-bottom: 14px; flex-wrap: wrap; gap: 8px;">
+    <h3 style="color: var(--cyan); margin: 0;">✨ AI QUESTION STUDIO</h3>
+    <div style="display: flex; gap: 6px; font-size: 11px;">
+      <span style="background: rgba(16,185,129,0.15); color: #10b981; border: 1px solid #10b981; padding: 3px 8px; border-radius: 12px;">● Supabase Live</span>
+      <span style="background: rgba(56,189,248,0.15); color: #38bdf8; border: 1px solid #38bdf8; padding: 3px 8px; border-radius: 12px;">✦ Gemini AI Active</span>
     </div>
+  </div>
+
+  <div id="ai-admin-alert" class="alert"></div>
+
+  <!-- Source Mode Tabs -->
+  <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 15px; background: rgba(0,0,0,0.25); padding: 5px; border-radius: 8px;">
+    <button type="button" id="tab-src-topic" class="btn btn-sm btn-primary" onclick="switchAiSourceMode('topic')">✨ By Topic</button>
+    <button type="button" id="tab-src-pdf" class="btn btn-sm" style="background: transparent;" onclick="switchAiSourceMode('pdf')">📄 PDF / Notes</button>
+    <button type="button" id="tab-src-code" class="btn btn-sm" style="background: transparent;" onclick="switchAiSourceMode('code')">💻 Code Snippet</button>
+  </div>
+
+  <div class="form-group">
+    <label for="ai-admin-subject">Target Subject:</label>
+    <select id="ai-admin-subject">
+      <option value="C++ Programming">C++ Programming</option>
+      <option value="Computer Fundamentals">Computer Fundamentals</option>
+      <option value="Artificial Intelligence">Artificial Intelligence</option>
+      <option value="ICT">ICT</option>
+    </select>
+  </div>
+
+  <!-- Mode 1: By Topic -->
+  <div id="box-src-topic" class="form-group">
+    <label for="ai-admin-topic">Topic Name:</label>
+    <input type="text" id="ai-admin-topic" placeholder="e.g., C++ Pointers, Neural Networks, OSI Model">
+  </div>
+
+  <!-- Mode 2: PDF / Notes Upload -->
+  <div id="box-src-pdf" class="form-group" style="display: none;">
+    <label>Upload Lecture PDF / TXT (File Explorer):</label>
+    <input type="file" id="ai-admin-file" accept=".pdf,.txt" onchange="handleAiFileUpload(event)" style="padding: 8px; background: rgba(255,255,255,0.05); border: 1px dashed var(--cyan); border-radius: 6px; width: 100%; color: #fff; margin-bottom: 8px;">
+    <label for="ai-admin-notes">Or Paste / Edit Extracted Notes:</label>
+    <textarea id="ai-admin-notes" rows="4" placeholder="Upload a PDF above or paste your lecture notes here..." style="width: 100%; background: rgba(0,0,0,0.3); color: #fff; border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; padding: 10px;"></textarea>
+  </div>
+
+  <!-- Mode 3: Code Snippet -->
+  <div id="box-src-code" class="form-group" style="display: none;">
+    <label for="ai-admin-code">Paste C++ / Python Code Snippet:</label>
+    <textarea id="ai-admin-code" rows="5" placeholder="#include <iostream>&#10;using namespace std;&#10;int main() { int x = 5; cout << ++x; return 0; }" style="width: 100%; font-family: monospace; background: #0b1120; color: #38bdf8; border: 1px solid rgba(56,189,248,0.3); border-radius: 6px; padding: 10px;"></textarea>
+  </div>
+
+  <!-- Difficulty, Style & Count -->
+  <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 15px;">
+    <div class="form-group" style="margin-bottom: 0;">
+      <label for="ai-admin-difficulty">Difficulty:</label>
+      <select id="ai-admin-difficulty">
+        <option value="Easy">Easy</option>
+        <option value="Medium" selected>Medium</option>
+        <option value="Hard">Hard</option>
+      </select>
+    </div>
+    <div class="form-group" style="margin-bottom: 0;">
+      <label for="ai-admin-style">Question Style:</label>
+      <select id="ai-admin-style">
+        <option value="Conceptual" selected>Conceptual</option>
+        <option value="Code Output">Code Output</option>
+        <option value="Scenario-Based">Scenario-Based</option>
+      </select>
+    </div>
+    <div class="form-group" style="margin-bottom: 0;">
+      <label for="ai-admin-count">Count:</label>
+      <select id="ai-admin-count">
+        <option value="5">5 MCQs</option>
+        <option value="10" selected>10 MCQs</option>
+        <option value="15">15 MCQs</option>
+      </select>
+    </div>
+  </div>
+
+  <div style="display: grid; gap: 10px; margin-bottom: 20px;">
+    <button id="btn-generate-admin-ai" class="btn btn-primary" onclick="generateAdminAIMCQ()">
+      ✨ Generate MCQs with AI Studio
+    </button>
+  </div>
+
+  <!-- Review & Studio Toolbar -->
+  <div id="ai-admin-preview-section" style="display: none;">
+    <div class="flex-between" style="margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <h4 style="color: var(--yellow); margin: 0;">AI GENERATED MCQS PREVIEW (<span id="ai-preview-count">0</span> Questions)</h4>
+        <span id="ai-dup-badge" style="font-size: 11px; padding: 2px 8px; border-radius: 10px; background: rgba(16,185,129,0.15); color: #10b981;">✓ Duplicate Check Ready</span>
+      </div>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+        <button type="button" class="btn btn-sm" style="border-color: #10b981; color: #10b981;" onclick="toggleSelectAllAiMCQs()">☑ Select All</button>
+        <button type="button" class="btn btn-sm" style="border-color: #a855f7; color: #a855f7;" onclick="exportAiMCQsJSON()">⬇ Export JSON</button>
+        <button type="button" id="btn-regen-all-ai" class="btn btn-sm" style="border-color: var(--cyan); color: var(--cyan);" onclick="generateAdminAIMCQ()">🔄 Regenerate All</button>
+        <button type="button" class="btn btn-sm" onclick="addBlankAdminAIMCQ()">+ Add Question</button>
+      </div>
+    </div>
+
+    <div id="ai-admin-preview-list"></div>
+
+    <div style="display: grid; gap: 10px; margin-top: 15px;">
+      <button id="btn-save-all-ai-supabase" class="btn btn-success" onclick="saveAllApprovedAIToSupabase()">
+        Save Approved (<span id="ai-approved-count">0</span>) to Supabase (Live) ✓
+      </button>
+    </div>
+  </div>
+
+  <button class="btn btn-danger" style="margin-top: 15px;" onclick="showScreen('screen-admin-panel')"><span class="num">0.</span> Back to Admin Panel</button>
+</div>
 
 </div>
 
@@ -485,6 +530,15 @@
 <script src="js/quiz.js"></script>
 <script src="js/scores.js"></script>
 <script src="js/admin.js"></script>
+<script>
+  (function(){
+    const base = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+    const s = document.createElement("script");
+    s.src = base + "pdf.min.js";
+    s.onload = () => { pdfjsLib.GlobalWorkerOptions.workerSrc = base + "pdf.worker.min.js"; };
+    document.head.appendChild(s);
+  })();
+</script>
 <script src="js/ai-quiz.js"></script>
 
 </body>

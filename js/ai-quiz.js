@@ -437,3 +437,458 @@ async function saveAllApprovedAIToSupabase() {
         showAlert("ai-admin-alert", "[!] Error saving questions to Supabase. Please check your internet connection.", "error");
     }
 }
+// =========================================================================
+// AI QUESTION STUDIO UPGRADE (ADDED BELOW LINE 440) - PART 1
+// =========================================================================
+let aiAdminSourceMode = "topic";
+
+// 1. Switch Source Tabs (By Topic / PDF Upload / Code Snippet)
+function switchAiSourceMode(mode) {
+    aiAdminSourceMode = mode;
+    ["topic", "pdf", "code"].forEach(m => {
+        const tab = document.getElementById(`tab-src-${m}`);
+        const box = document.getElementById(`box-src-${m}`);
+        if (tab && box) {
+            if (m === mode) {
+                tab.classList.add("btn-primary");
+                tab.style.background = "";
+                box.style.display = "block";
+            } else {
+                tab.classList.remove("btn-primary");
+                tab.style.background = "transparent";
+                box.style.display = "none";
+            }
+        }
+    });
+}
+
+// 2. PDF / TXT File Upload & Extraction using PDF.js
+async function handleAiFileUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const notesEl = document.getElementById("ai-admin-notes");
+    showAlert("ai-admin-alert", `Reading "${file.name}"...`, "info");
+
+    try {
+        if (file.name.toLowerCase().endsWith(".txt") || file.type === "text/plain") {
+            const text = await file.text();
+            notesEl.value = text.slice(0, 15000);
+            showAlert("ai-admin-alert", `[✓] Loaded "${file.name}" successfully!`, "success");
+        } else if (file.name.toLowerCase().endsWith(".pdf") || file.type === "application/pdf") {
+            if (typeof pdfjsLib === "undefined") {
+                return showAlert("ai-admin-alert", "[!] PDF.js library not loaded in index.html.");
+            }
+            const buffer = await file.arrayBuffer();
+            const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+            let fullText = "";
+            const maxPages = Math.min(pdf.numPages, 15);
+
+            for (let i = 1; i <= maxPages; i++) {
+                const page = await pdf.getPage(i);
+                const content = await page.getTextContent();
+                fullText += content.items.map(item => item.str).join(" ") + "\n";
+            }
+
+            notesEl.value = fullText.trim().slice(0, 15000);
+            showAlert("ai-admin-alert", `[✓] Extracted text from ${maxPages} PDF page(s)!`, "success");
+        } else {
+            showAlert("ai-admin-alert", "[!] Please select a valid .pdf or .txt file.");
+        }
+    } catch (err) {
+        console.error("File Extraction Error:", err);
+        showAlert("ai-admin-alert", "[!] Error reading file: " + err.message);
+    }
+}
+// =========================================================================
+// AI QUESTION STUDIO UPGRADE - PART 2 (GENERATION & DUPLICATE CHECK)
+// =========================================================================
+
+// 3. Upgraded Generate MCQs with AI Studio (Topic + PDF + Code + Style + Explanation)
+async function generateAdminAIMCQ() {
+    const subject = document.getElementById("ai-admin-subject").value;
+    const difficulty = document.getElementById("ai-admin-difficulty")?.value || "Medium";
+    const style = document.getElementById("ai-admin-style")?.value || "Conceptual";
+    const count = parseInt(document.getElementById("ai-admin-count")?.value || "10", 10);
+
+    let inputLabel = "";
+    let inputContent = "";
+
+    if (aiAdminSourceMode === "topic") {
+        const topic = document.getElementById("ai-admin-topic").value.trim();
+        if (!topic) return showAlert("ai-admin-alert", "[!] Please enter a Topic Name first.");
+        inputLabel = `Topic: ${topic}`;
+        inputContent = topic;
+    } else if (aiAdminSourceMode === "pdf") {
+        const notes = document.getElementById("ai-admin-notes").value.trim();
+        if (!notes) return showAlert("ai-admin-alert", "[!] Please upload a PDF/TXT file or paste study notes.");
+        inputLabel = "Study Notes / Lecture PDF";
+        inputContent = notes;
+    } else if (aiAdminSourceMode === "code") {
+        const code = document.getElementById("ai-admin-code").value.trim();
+        if (!code) return showAlert("ai-admin-alert", "[!] Please paste a code snippet first.");
+        inputLabel = "Code Snippet";
+        inputContent = code;
+    }
+
+    const genBtn = document.getElementById("btn-generate-admin-ai");
+    const regenAllBtn = document.getElementById("btn-regen-all-ai");
+    const origHTML = genBtn.innerHTML;
+
+    genBtn.disabled = true;
+    if (regenAllBtn) regenAllBtn.disabled = true;
+    genBtn.textContent = "⏳ Generating MCQs with AI Studio...";
+    hideAlert("ai-admin-alert");
+
+    const studioPrompt = `Subject: ${subject}
+Difficulty: ${difficulty}
+Question Style: ${style}
+Source (${inputLabel}):
+${inputContent}
+
+Generate ${count} high-quality MCQs strictly based on the above. Include a brief 1-2 sentence explanation for each question.`;
+
+    try {
+        let rawList = [];
+        if (typeof callGeminiWebhook === "function") {
+            rawList = await callGeminiWebhook(subject, studioPrompt, difficulty, count);
+        } else if (typeof fetchAIQuestionsFromWebhook === "function") {
+            rawList = await fetchAIQuestionsFromWebhook(subject, studioPrompt, difficulty, count);
+        } else {
+            const webhookUrl = (typeof MAKE_WEBHOOK_URL !== "undefined") ? MAKE_WEBHOOK_URL : "";
+            if (!webhookUrl) throw new Error("Webhook URL not found in config.js");
+            const resp = await fetch(webhookUrl, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    subject: subject,
+                    topic: studioPrompt,
+                    difficulty: difficulty,
+                    style: style,
+                    count: count
+                })
+            });
+            if (!resp.ok) throw new Error(`Server Error (${resp.status})`);
+            const data = await resp.json();
+            rawList = Array.isArray(data) ? data : (data.questions || []);
+        }
+
+        if (!rawList || rawList.length === 0) {
+            throw new Error("AI returned empty list. Please try again.");
+        }
+
+        aiAdminGeneratedList = rawList.map(q => ({
+            text: q.text || q.question || q.question_text || "",
+            optA: q.optA || q.opt_a || q.options?.[0] || "",
+            optB: q.optB || q.opt_b || q.options?.[1] || "",
+            optC: q.optC || q.opt_c || q.options?.[2] || "",
+            optD: q.optD || q.opt_d || q.options?.[3] || "",
+            correct: String(q.correct || q.correct_opt || "A").trim().toUpperCase().charAt(0),
+            explanation: q.explanation || `Correct answer is option ${(q.correct || "A")}.`,
+            difficulty: difficulty,
+            style: style,
+            approved: true
+        }));
+
+        aiAdminEditingIndex = -1;
+        await checkStudioDuplicates(subject);
+        document.getElementById("ai-admin-preview-section").style.display = "block";
+        renderAdminAIPreviewList();
+        showAlert("ai-admin-alert", `[✓] Generated ${aiAdminGeneratedList.length} MCQs for review!`, "success");
+    } catch (err) {
+        console.error("AI Studio Generation Error:", err);
+        showAlert("ai-admin-alert", "[!] " + err.message);
+    } finally {
+        genBtn.disabled = false;
+        if (regenAllBtn) regenAllBtn.disabled = false;
+        genBtn.innerHTML = origHTML;
+    }
+}
+
+// 4. Duplicate Checker against Supabase custom_questions
+async function checkStudioDuplicates(subject) {
+    const badge = document.getElementById("ai-dup-badge");
+    if (!badge) return;
+
+    try {
+        const existingList = (typeof cachedCustomQuestions !== "undefined" && cachedCustomQuestions.length > 0)
+            ? cachedCustomQuestions.filter(q => q.subject === subject)
+            : (await db.from("custom_questions").select("question_text").eq("subject", subject)).data || [];
+
+        const existingTexts = new Set(
+            existingList.map(item => (item.question_text || "").trim().toLowerCase())
+        );
+
+        let dupCount = 0;
+        aiAdminGeneratedList.forEach(q => {
+            if (existingTexts.has(q.text.trim().toLowerCase())) {
+                q.isDuplicate = true;
+                q.approved = false;
+                dupCount++;
+            } else {
+                q.isDuplicate = false;
+            }
+        });
+
+        if (dupCount > 0) {
+            badge.textContent = `⚠️ ${dupCount} Duplicate(s) Unchecked`;
+            badge.style.background = "rgba(239,68,68,0.15)";
+            badge.style.color = "#f87171";
+        } else {
+            badge.textContent = "✓ AI Duplicate Check: Passed";
+            badge.style.background = "rgba(16,185,129,0.15)";
+            badge.style.color = "#10b981";
+        }
+    } catch (e) {
+        badge.textContent = "✓ Ready for Review";
+    }
+}
+// =========================================================================
+// AI QUESTION STUDIO UPGRADE - PART 3 (PREVIEW CARDS & EDIT UI)
+// =========================================================================
+
+// 5. Render Upgraded Preview Cards (Checkbox, Badges, Options, Explanation, Edit, Regen, Delete)
+function renderAdminAIPreviewList() {
+    const container = document.getElementById("ai-admin-preview-list");
+    if (!container) return;
+
+    updateStudioApprovedCount();
+
+    if (aiAdminGeneratedList.length === 0) {
+        container.innerHTML = `<div style="text-align:center; color:var(--muted); padding:15px;">No questions left. Generate new MCQs or click "+ Add Question".</div>`;
+        return;
+    }
+
+    container.innerHTML = aiAdminGeneratedList.map((q, idx) => {
+        if (aiAdminEditingIndex === idx) {
+            return `
+            <div style="background:rgba(15,23,42,0.85); border:1px solid var(--cyan); border-radius:10px; padding:14px; margin-bottom:12px;">
+                <div style="color:var(--cyan); font-weight:600; margin-bottom:8px;">Editing Q${idx + 1}</div>
+                <textarea id="studio-edit-q-${idx}" rows="2" style="width:100%; margin-bottom:8px;">${q.text}</textarea>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+                    <input type="text" id="studio-edit-a-${idx}" value="${q.optA}" placeholder="Option A">
+                    <input type="text" id="studio-edit-b-${idx}" value="${q.optB}" placeholder="Option B">
+                    <input type="text" id="studio-edit-c-${idx}" value="${q.optC}" placeholder="Option C">
+                    <input type="text" id="studio-edit-d-${idx}" value="${q.optD}" placeholder="Option D">
+                </div>
+                <div style="display:flex; gap:8px; align-items:center; margin-bottom:10px; flex-wrap:wrap;">
+                    <label style="margin:0;">Correct:</label>
+                    <select id="studio-edit-corr-${idx}" style="width:auto;">
+                        <option value="A" ${q.correct === "A" ? "selected" : ""}>A</option>
+                        <option value="B" ${q.correct === "B" ? "selected" : ""}>B</option>
+                        <option value="C" ${q.correct === "C" ? "selected" : ""}>C</option>
+                        <option value="D" ${q.correct === "D" ? "selected" : ""}>D</option>
+                    </select>
+                    <input type="text" id="studio-edit-exp-${idx}" value="${q.explanation || ""}" placeholder="AI Explanation" style="flex:1; min-width:180px;">
+                </div>
+                <div style="display:flex; gap:8px;">
+                    <button type="button" class="btn btn-sm btn-success" onclick="saveStudioEdit(${idx})">Save</button>
+                    <button type="button" class="btn btn-sm" onclick="cancelStudioEdit()">Cancel</button>
+                </div>
+            </div>`;
+        }
+
+        const renderOpt = (letter, text) => {
+            const isRight = q.correct === letter;
+            return `<div style="padding:6px 10px; border-radius:6px; margin-bottom:5px; font-size:13px; ${
+                isRight
+                    ? "background:rgba(16,185,129,0.18); border:1px solid #10b981; color:#6ee7b7; font-weight:600;"
+                    : "background:rgba(255,255,255,0.03); color:var(--text);"
+            }">${isRight ? "✓ " : ""}(${letter}) ${text}</div>`;
+        };
+
+        return `
+        <div style="background:rgba(15,23,42,0.65); border:1px solid ${q.isDuplicate ? "#ef4444" : "rgba(56,189,248,0.25)"}; border-radius:10px; padding:14px; margin-bottom:12px;">
+            <div class="flex-between" style="margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+                <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin:0; font-size:12px; color:var(--cyan);">
+                    <input type="checkbox" ${q.approved ? "checked" : ""} onchange="toggleStudioApprove(${idx}, this.checked)" style="width:auto;">
+                    <strong>Q${idx + 1}.</strong> ${q.difficulty || "Medium"} | ${q.style || "Conceptual"}
+                    ${q.isDuplicate ? '<span style="color:#f87171; font-weight:bold;">(Duplicate)</span>' : ""}
+                </label>
+                <div style="display:flex; gap:6px;">
+                    <button type="button" class="btn btn-sm" onclick="openStudioEdit(${idx})">✏️ Edit</button>
+                    <button type="button" class="btn btn-sm" onclick="regenerateSingleStudioMCQ(${idx})">🔄 Regenerate</button>
+                    <button type="button" class="btn btn-sm btn-danger" onclick="deleteSingleAIMCQ(${idx})">🗑️ Delete</button>
+                </div>
+            </div>
+            <div style="font-weight:600; margin-bottom:10px; font-size:14px;">${q.text}</div>
+            ${renderOpt("A", q.optA)}
+            ${renderOpt("B", q.optB)}
+            ${renderOpt("C", q.optC)}
+            ${renderOpt("D", q.optD)}
+            <details style="margin-top:8px; font-size:12px; color:#94a3b8; background:rgba(56,189,248,0.07); padding:6px 10px; border-radius:6px;">
+                <summary style="cursor:pointer; color:#38bdf8; font-weight:500;">✨ View AI Explanation</summary>
+                <p style="margin:6px 0 0 0;">${q.explanation || "No explanation available."}</p>
+            </details>
+        </div>`;
+    }).join("");
+}
+// =========================================================================
+// AI QUESTION STUDIO UPGRADE - PART 4 (TOOLBAR, EDIT & SUPABASE SAVE)
+// =========================================================================
+
+// 6. Selection, Toolbar Actions & Edit Helpers
+function updateStudioApprovedCount() {
+    const el = document.getElementById("ai-approved-count");
+    if (el) el.textContent = aiAdminGeneratedList.filter(q => q.approved).length;
+}
+
+function toggleStudioApprove(idx, checked) {
+    if (aiAdminGeneratedList[idx]) {
+        aiAdminGeneratedList[idx].approved = checked;
+        updateStudioApprovedCount();
+    }
+}
+
+function toggleSelectAllAdminAI() {
+    const allChecked = aiAdminGeneratedList.every(q => q.approved);
+    aiAdminGeneratedList.forEach(q => (q.approved = !allChecked));
+    renderAdminAIPreviewList();
+}
+
+function exportAdminAIJSON() {
+    if (aiAdminGeneratedList.length === 0) return;
+    const blob = new Blob([JSON.stringify(aiAdminGeneratedList, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `ai-studio-mcqs-${Date.now()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+function addBlankAdminAIMCQ() {
+    aiAdminGeneratedList.push({
+        text: "Enter your custom question here?",
+        optA: "Option A",
+        optB: "Option B",
+        optC: "Option C",
+        optD: "Option D",
+        correct: "A",
+        explanation: "Custom question explanation.",
+        difficulty: document.getElementById("ai-admin-difficulty")?.value || "Medium",
+        style: document.getElementById("ai-admin-style")?.value || "Conceptual",
+        approved: true
+    });
+    aiAdminEditingIndex = aiAdminGeneratedList.length - 1;
+    renderAdminAIPreviewList();
+}
+
+function openStudioEdit(idx) {
+    aiAdminEditingIndex = idx;
+    renderAdminAIPreviewList();
+}
+
+function cancelStudioEdit() {
+    aiAdminEditingIndex = -1;
+    renderAdminAIPreviewList();
+}
+
+function saveStudioEdit(idx) {
+    const q = aiAdminGeneratedList[idx];
+    if (!q) return;
+    q.text = document.getElementById(`studio-edit-q-${idx}`).value.trim();
+    q.optA = document.getElementById(`studio-edit-a-${idx}`).value.trim();
+    q.optB = document.getElementById(`studio-edit-b-${idx}`).value.trim();
+    q.optC = document.getElementById(`studio-edit-c-${idx}`).value.trim();
+    q.optD = document.getElementById(`studio-edit-d-${idx}`).value.trim();
+    q.correct = document.getElementById(`studio-edit-corr-${idx}`).value;
+    q.explanation = document.getElementById(`studio-edit-exp-${idx}`).value.trim();
+    aiAdminEditingIndex = -1;
+    renderAdminAIPreviewList();
+}
+
+async function regenerateSingleStudioMCQ(idx) {
+    const oldQ = aiAdminGeneratedList[idx];
+    if (!oldQ) return;
+    const subject = document.getElementById("ai-admin-subject").value;
+    showAlert("ai-admin-alert", `Regenerating Q${idx + 1}...`, "info");
+
+    const prompt = `Subject: ${subject}. Generate 1 different replacement MCQ (Difficulty: ${oldQ.difficulty}, Style: ${oldQ.style}) not repeating: "${oldQ.text}"`;
+    try {
+        const webhookUrl = (typeof MAKE_WEBHOOK_URL !== "undefined") ? MAKE_WEBHOOK_URL : "";
+        const resp = await fetch(webhookUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ subject, topic: prompt, difficulty: oldQ.difficulty, count: 1 })
+        });
+        const data = await resp.json();
+        const arr = Array.isArray(data) ? data : (data.questions || []);
+        if (arr[0]) {
+            const nq = arr[0];
+            aiAdminGeneratedList[idx] = {
+                text: nq.text || nq.question || "",
+                optA: nq.optA || nq.opt_a || "",
+                optB: nq.optB || nq.opt_b || "",
+                optC: nq.optC || nq.opt_c || "",
+                optD: nq.optD || nq.opt_d || "",
+                correct: String(nq.correct || "A").trim().toUpperCase().charAt(0),
+                explanation: nq.explanation || "Regenerated by AI.",
+                difficulty: oldQ.difficulty,
+                style: oldQ.style,
+                approved: true
+            };
+            renderAdminAIPreviewList();
+            showAlert("ai-admin-alert", `[✓] Q${idx + 1} regenerated!`, "success");
+        }
+    } catch (err) {
+        showAlert("ai-admin-alert", "[!] Failed to regenerate: " + err.message);
+    }
+}
+
+// 7. Save ONLY Checked (Approved) Questions to Supabase Live
+async function saveAllApprovedAIToSupabase() {
+    const approvedItems = aiAdminGeneratedList.filter(q => q.approved);
+    if (approvedItems.length === 0) {
+        return showAlert("ai-admin-alert", "[!] Please select at least one question checkbox to save.");
+    }
+    if (aiAdminEditingIndex !== -1) {
+        return showAlert("ai-admin-alert", "[!] Please finish or cancel editing the open question first.");
+    }
+
+    const subject = document.getElementById("ai-admin-subject").value;
+    const saveBtn = document.getElementById("btn-save-all-ai-supabase");
+    const origHTML = saveBtn.innerHTML;
+    saveBtn.disabled = true;
+    saveBtn.textContent = "Saving to Supabase...";
+    hideAlert("ai-admin-alert");
+
+    const rowsToInsert = approvedItems.map(q => ({
+        subject: subject,
+        question_text: q.text,
+        opt_a: q.optA,
+        opt_b: q.optB,
+        opt_c: q.optC,
+        opt_d: q.optD,
+        correct_opt: q.correct
+    }));
+
+    try {
+        const { error } = await db
+            .from("custom_questions")
+            .insert(rowsToInsert);
+
+        if (error) throw error;
+
+        cachedCustomQuestions = await fetchAllCustomQuestions();
+        const savedCount = rowsToInsert.length;
+        aiAdminGeneratedList = aiAdminGeneratedList.filter(q => !q.approved);
+
+        if (aiAdminGeneratedList.length === 0) {
+            document.getElementById("ai-admin-preview-list").innerHTML = "";
+            document.getElementById("ai-admin-preview-section").style.display = "none";
+        } else {
+            renderAdminAIPreviewList();
+        }
+
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = origHTML;
+        updateStudioApprovedCount();
+        showAlert("ai-admin-alert", `[✓] ${savedCount} approved AI-generated questions saved live!`, "success");
+    } catch (err) {
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = origHTML;
+        updateStudioApprovedCount();
+        showAlert("ai-admin-alert", "[!] Error saving questions to Supabase. Please check connection.");
+    }
+}
