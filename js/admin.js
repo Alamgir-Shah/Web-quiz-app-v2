@@ -388,3 +388,95 @@ async function adminDeleteStudentResult(recordId) {
         showAlert("admin-res-alert", "[!] Error deleting record.", "error");
     }
 }
+// =========================================================================
+// BULK SELECT & DELETE FOR ALL STUDENTS RESULTS
+// =========================================================================
+const _origLoadAdminAllResults = loadAdminAllResults;
+
+loadAdminAllResults = async function() {
+    await _origLoadAdminAllResults();
+    const tbody = document.getElementById("admin-res-tbody");
+    const masterCb = document.getElementById("admin-res-master-cb");
+    if (masterCb) masterCb.checked = false;
+
+    if (tbody) {
+        const rows = tbody.querySelectorAll("tr");
+        rows.forEach(tr => {
+            const delBtn = tr.querySelector("button[onclick*='adminDeleteStudentResult']");
+            if (delBtn) {
+                const match = delBtn.getAttribute("onclick").match(/['"]([^'"]+)['"]|\((\d+)\)/);
+                const rowId = match ? (match[1] || match[2]) : "";
+                const td = document.createElement("td");
+                td.style.textAlign = "center";
+                td.innerHTML = `<input type="checkbox" class="admin-res-row-cb" value="${rowId}" onchange="updateSelectedResultsUI()" style="width:auto; cursor:pointer;">`;
+                tr.insertBefore(td, tr.firstChild);
+            } else {
+                const emptyTd = tr.querySelector("td[colspan]");
+                if (emptyTd) emptyTd.setAttribute("colspan", "9");
+            }
+        });
+    }
+    updateSelectedResultsUI();
+};
+
+function updateSelectedResultsUI() {
+    const allCbs = document.querySelectorAll(".admin-res-row-cb");
+    const checkedCbs = document.querySelectorAll(".admin-res-row-cb:checked");
+    const delBtn = document.getElementById("btn-delete-selected-results");
+    const countSpan = document.getElementById("selected-results-count");
+    const masterCb = document.getElementById("admin-res-master-cb");
+
+    if (countSpan) countSpan.textContent = checkedCbs.length;
+    if (delBtn) delBtn.style.display = checkedCbs.length > 0 ? "inline-flex" : "none";
+    if (masterCb) masterCb.checked = allCbs.length > 0 && checkedCbs.length === allCbs.length;
+}
+
+function toggleMasterResultCheckbox(isChecked) {
+    document.querySelectorAll(".admin-res-row-cb").forEach(cb => (cb.checked = isChecked));
+    updateSelectedResultsUI();
+}
+
+function toggleSelectAllAdminResults() {
+    const allCbs = document.querySelectorAll(".admin-res-row-cb");
+    if (allCbs.length === 0) return;
+    const allSelected = Array.from(allCbs).every(cb => cb.checked);
+    toggleMasterResultCheckbox(!allSelected);
+}
+
+async function deleteSelectedAdminResults() {
+    const checkedCbs = Array.from(document.querySelectorAll(".admin-res-row-cb:checked"));
+    if (checkedCbs.length === 0) return;
+
+    const idsToDelete = checkedCbs.map(cb => (/^\d+$/.test(cb.value) ? Number(cb.value) : cb.value));
+    if (!confirm(`Are you sure you want to permanently delete ${idsToDelete.length} selected student result(s)?`)) {
+        return;
+    }
+
+    const delBtn = document.getElementById("btn-delete-selected-results");
+    const origHTML = delBtn ? delBtn.innerHTML : "";
+    if (delBtn) {
+        delBtn.disabled = true;
+        delBtn.textContent = "Deleting...";
+    }
+
+    try {
+        const { error } = await db
+            .from("quiz_results")
+            .delete()
+            .in("id", idsToDelete);
+
+        if (error) throw error;
+
+        showAlert("admin-res-alert", `[✓] Deleted ${idsToDelete.length} student result(s) successfully!`, "success");
+        await loadAdminAllResults();
+    } catch (err) {
+        console.error("Bulk Delete Error:", err);
+        showAlert("admin-res-alert", "[!] Failed to delete selected results: " + err.message);
+    } finally {
+        if (delBtn) {
+            delBtn.disabled = false;
+            delBtn.innerHTML = origHTML;
+        }
+        updateSelectedResultsUI();
+    }
+}

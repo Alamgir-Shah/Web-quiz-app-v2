@@ -498,12 +498,17 @@
                 <option value="ICT">ICT</option>
                 <option value="All Subjects">All Subjects (Random Mix)</option>
             </select>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+    <button type="button" class="btn btn-sm" onclick="toggleSelectAllAdminResults()">☑️ Select All</button>
+    <button type="button" id="btn-delete-selected-results" class="btn btn-sm btn-danger" onclick="deleteSelectedAdminResults()" style="display:none;">🗑️ Delete Selected (<span id="selected-results-count">0</span>)</button>
+</div>
         </div>
         <div id="admin-res-alert" class="alert"></div>
         <div class="table-wrap">
             <table>
                 <thead>
                     <tr>
+                        <th style="width:36px; text-align:center;"><input type="checkbox" id="admin-res-master-cb" onchange="toggleMasterResultCheckbox(this.checked)" style="width:auto; cursor:pointer;"></th>
                         <th>User ID</th>
                         <th>Student Name</th>
                         <th>Subject</th>
