@@ -197,6 +197,10 @@
             <button class="btn" onclick="openAdminAllResults()">
                 <span class="num">4.</span> View All Students Results
             </button>
+                        <button class="btn" onclick="openAdminAIGenerator()">
+                <span class="num">5.</span> ✨ AI Question Generator
+            </button>
+
             <button class="btn btn-danger" onclick="showScreen('screen-main')">
                 <span class="num">0.</span> Back to Main Menu
             </button>
@@ -357,6 +361,109 @@
             <span class="num">0.</span> Back to Admin Panel
         </button>
     </div>
+        <!-- 14. STUDENT AI QUIZ GENERATOR SCREEN -->
+    <div id="screen-ai-student" class="screen">
+        <h3 style="color: var(--cyan); margin-bottom: 15px;">✨ QUIZ WITH AI - CUSTOM GENERATOR</h3>
+        <div id="ai-student-alert" class="alert"></div>
+
+        <div class="form-group">
+            <label for="ai-student-topic">Enter Any Topic (Any Subject / Language):</label>
+            <input type="text" id="ai-student-topic" placeholder="e.g., Photosynthesis, Pashto Grammar, C++ Pointers">
+        </div>
+
+        <div class="form-group">
+            <label>Select Difficulty Level:</label>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;" id="ai-student-diff-group">
+                <button type="button" class="btn ai-diff-pill" data-diff="Easy" onclick="selectAIDifficulty('student', 'Easy')" style="justify-content: center;">✓ Easy</button>
+                <button type="button" class="btn ai-diff-pill" data-diff="Medium" onclick="selectAIDifficulty('student', 'Medium')" style="justify-content: center;">Medium</button>
+                <button type="button" class="btn ai-diff-pill" data-diff="Hard" onclick="selectAIDifficulty('student', 'Hard')" style="justify-content: center;">Hard</button>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="ai-student-count">Number of MCQs:</label>
+            <select id="ai-student-count">
+                <option value="5">5 MCQs</option>
+                <option value="10" selected>10 MCQs</option>
+                <option value="15">15 MCQs</option>
+            </select>
+        </div>
+
+        <div style="display: grid; gap: 10px;">
+            <button id="btn-generate-student-ai" class="btn btn-success" onclick="generateAndStartStudentAIQuiz()">
+                Generate &amp; Start AI Quiz ▶
+            </button>
+            <button class="btn btn-danger" onclick="openSubjectSelect('quiz')">
+                <span class="num">0.</span> Back to Subjects
+            </button>
+        </div>
+    </div>
+    <!-- 15. ADMIN AI QUESTION GENERATOR SCREEN -->
+    <div id="screen-ai-admin" class="screen">
+        <h3 style="color: var(--cyan); margin-bottom: 15px;">✨ AI QUESTION GENERATOR - REVIEW &amp; EDIT MCQS</h3>
+        <div id="ai-admin-alert" class="alert"></div>
+
+        <div class="form-group">
+            <label for="ai-admin-subject">Target Subject:</label>
+            <select id="ai-admin-subject">
+                <option value="C++ Programming">C++ Programming</option>
+                <option value="Computer Fundamentals">Computer Fundamentals</option>
+                <option value="Artificial Intelligence">Artificial Intelligence</option>
+                <option value="ICT">ICT</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="ai-admin-topic">Topic Name:</label>
+            <input type="text" id="ai-admin-topic" placeholder="e.g., C++ Loops, Pointers, Binary Number System">
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;">
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="ai-admin-difficulty">Difficulty:</label>
+                <select id="ai-admin-difficulty">
+                    <option value="Easy">Easy</option>
+                    <option value="Medium" selected>Medium</option>
+                    <option value="Hard">Hard</option>
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="ai-admin-count">Count:</label>
+                <select id="ai-admin-count">
+                    <option value="5">5 MCQs</option>
+                    <option value="10" selected>10 MCQs</option>
+                    <option value="15">15 MCQs</option>
+                </select>
+            </div>
+        </div>
+
+        <div style="display: grid; gap: 10px; margin-bottom: 20px;">
+            <button id="btn-generate-admin-ai" class="btn btn-primary" onclick="generateAdminAIMCQPreview()">
+                Generate MCQs with AI ✨
+            </button>
+        </div>
+
+        <div id="ai-admin-preview-section" style="display: none;">
+            <div class="flex-between" style="margin-bottom: 12px;">
+                <h4 style="color: var(--yellow);">AI GENERATED MCQS PREVIEW (<span id="ai-admin-preview-count">0</span> Questions)</h4>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button id="btn-regen-all-ai" class="btn btn-sm" style="border-color: var(--cyan);" onclick="generateAdminAIMCQPreview()">🔄 Regenerate All</button>
+                    <button type="button" class="btn btn-sm" onclick="addBlankAIMCQToPreview()">+ Add Question</button>
+                </div>
+            </div>
+
+            <div id="ai-admin-preview-list"></div>
+
+            <button id="btn-save-all-ai-supabase" class="btn btn-success" style="margin-top: 12px; margin-bottom: 12px;" onclick="saveAllApprovedAIToSupabase()">
+                Save All Approved to Supabase (Live) ✓
+            </button>
+        </div>
+
+        <button class="btn btn-danger" onclick="showScreen('screen-admin-panel')">
+            <span class="num">0.</span> Back to Admin Panel
+        </button>
+    </div>
+
 </div>
 
 <!-- RETAKE CONFIRMATION MODAL -->
@@ -378,5 +485,7 @@
 <script src="js/quiz.js"></script>
 <script src="js/scores.js"></script>
 <script src="js/admin.js"></script>
+<script src="js/ai-quiz.js"></script>
+
 </body>
 </html>
