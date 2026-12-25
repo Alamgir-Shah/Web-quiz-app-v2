@@ -460,13 +460,13 @@ async function deleteSelectedAdminResults() {
     }
 
     try {
-        const { error } = await db
-            .from("quiz_results")
-            .delete()
-            .in("id", idsToDelete);
 
-        if (error) throw error;
-
+        const deletePromises = idsToDelete.map(id =>
+            db.from("quiz_results").delete().eq("id", id)
+        );
+        const results = await Promise.all(deletePromises);
+        const failed = results.find(res => res && res.error);
+        if (failed) throw failed.error;
         showAlert("admin-res-alert", `[✓] Deleted ${idsToDelete.length} student result(s) successfully!`, "success");
         await loadAdminAllResults();
     } catch (err) {
