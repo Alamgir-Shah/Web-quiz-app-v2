@@ -555,7 +555,7 @@ Generate ${count} high-quality MCQs strictly based on the above. Include a brief
         } else if (typeof fetchAIQuestionsFromWebhook === "function") {
             rawList = await fetchAIQuestionsFromWebhook(subject, studioPrompt, difficulty, count);
         } else {
-            const webhookUrl = (typeof MAKE_WEBHOOK_URL !== "undefined") ? MAKE_WEBHOOK_URL : "";
+            const webhookUrl = (typeof WEBHOOK_URL !== "undefined") ? WEBHOOK_URL : "";
             if (!webhookUrl) throw new Error("Webhook URL not found in config.js");
             const resp = await fetch(webhookUrl, {
                 method: "POST",
@@ -806,7 +806,7 @@ async function regenerateSingleStudioMCQ(idx) {
 
     const prompt = `Subject: ${subject}. Generate 1 different replacement MCQ (Difficulty: ${oldQ.difficulty}, Style: ${oldQ.style}) not repeating: "${oldQ.text}"`;
     try {
-        const webhookUrl = (typeof MAKE_WEBHOOK_URL !== "undefined") ? MAKE_WEBHOOK_URL : "";
+        const webhookUrl = (typeof WEBHOOK_URL !== "undefined") ? WEBHOOK_URL : "";
         const resp = await fetch(webhookUrl, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
