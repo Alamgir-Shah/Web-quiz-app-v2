@@ -1,7 +1,7 @@
 // ==========================================
 // 1. WEBHOOK CONFIGURATION & STUDENT AI QUIZ GENERATOR
 // ==========================================
-const WEBHOOK_URL = "https://make.com";
+const WEBHOOK_URL = "https://hook.eu1.make.com/tj47thm58b7089n0zwi3hwftlm6bw34j";
 
 let aiStudentDifficulty = "Medium";
 let aiAdminGeneratedList = [];
