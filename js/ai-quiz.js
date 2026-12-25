@@ -66,6 +66,9 @@ function selectAIDifficulty(mode, level) {
 // ==========================================
 // 2. WEBHOOK FETCH & NORMALIZATION HELPER
 // ==========================================
+// ==========================================
+// 2. WEBHOOK FETCH & NORMALIZATION HELPER
+// ==========================================
 async function fetchMCQsFromWebhook(payload) {
     if (!WEBHOOK_URL || WEBHOOK_URL === "PASTE_YOUR_MAKE_COM_WEBHOOK_URL_HERE") {
         throw new Error("WEBHOOK_NOT_SET");
@@ -81,11 +84,31 @@ async function fetchMCQsFromWebhook(payload) {
         throw new Error(`HTTP_${res.status}`);
     }
 
-    const raw = await res.json();
+    const rawText = await res.text();
+    let raw;
+
+    try {
+        const cleaned = rawText
+            .replace(/^```json\s*/i, "")
+            .replace(/^```\s*/i, "")
+            .replace(/```\s*$/i, "")
+            .trim();
+        raw = JSON.parse(cleaned);
+    } catch (parseErr) {
+        const startIdx = rawText.indexOf("[");
+        const endIdx = rawText.lastIndexOf("]");
+        if (startIdx !== -1 && endIdx !== -1 && endIdx > startIdx) {
+            raw = JSON.parse(rawText.slice(startIdx, endIdx + 1));
+        } else {
+            console.error("Raw Webhook Response:", rawText);
+            throw new Error("INVALID_JSON_FROM_WEBHOOK");
+        }
+    }
+
     const list = Array.isArray(raw) ? raw : (raw.questions || raw.mcqs || raw.data || []);
 
     if (!Array.isArray(list) || list.length === 0) {
-        throw new Error("INVALID_AI_RESPONSE");
+        throw new Error("EMPTY_QUESTIONS_LIST");
     }
 
     return list.map(item => ({
@@ -137,6 +160,7 @@ async function generateAndStartStudentAIQuiz() {
     try {
         const generated = await fetchMCQsFromWebhook({
             mode: "student",
+            subject: topic,
             topic: formattedTopic,
             raw_topic: topic,
             language: language,
@@ -162,10 +186,11 @@ async function generateAndStartStudentAIQuiz() {
         if (err.message === "WEBHOOK_NOT_SET") {
             showAlert("ai-student-alert", "[!] Please paste your Make.com Webhook URL inside js/ai-quiz.js first.", "error");
         } else {
-            showAlert("ai-student-alert", "[!] Failed to generate AI quiz. Please check your internet or webhook connection.", "error");
+            showAlert("ai-student-alert", `[!] AI Quiz Error (${err.message}). Please try again.`, "error");
         }
     }
 }
+
 
 function injectAISpinnerStyle() {
     if (document.getElementById("ai-spinner-style")) return;
