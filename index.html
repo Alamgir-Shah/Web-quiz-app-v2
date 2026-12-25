@@ -3,27 +3,84 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>C++ Programming Quiz System - Group 7</title>
+    <title>Quiz System — Developed by Alamgir Shah</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<div class="container">
-    <div class="header-box">
-        <h1>WELCOME TO C++ QUIZ SYSTEM</h1>
-        <p>Group 7 - Programming Fundamentals (Leader: Alamgir Shah)</p>
+
+<!-- TOP NAVIGATION BAR & 12-THEME SELECTOR -->
+<nav class="top-navbar" aria-label="Primary Navigation">
+    <div class="nav-brand">
+        <span class="status-dot"></span>
+        <span>&bull; Quiz System</span>
     </div>
 
-    <!-- 1. MAIN MENU SCREEN -->
+    <div class="nav-actions">
+        <div class="dev-pill">
+            <span>Alamgir Shah &bull; Live</span>
+        </div>
+
+        <div class="theme-dropdown-wrap" id="theme-dropdown-wrap">
+            <button type="button" id="theme-selector-btn" class="theme-selector-btn" aria-haspopup="listbox" aria-expanded="false">
+                <span id="current-theme-label">🎨 Theme: Cyber Cyan</span>
+                <span class="dropdown-arrow">▼</span>
+            </button>
+            <div id="theme-dropdown-menu" class="theme-dropdown-menu" role="listbox">
+                <button type="button" class="theme-option active" data-theme="cyber-cyan">Cyber Cyan</button>
+                <button type="button" class="theme-option" data-theme="emerald-mint">Emerald Mint</button>
+                <button type="button" class="theme-option" data-theme="royal-purple">Royal Purple</button>
+                <button type="button" class="theme-option" data-theme="crimson-sunset">Crimson Sunset</button>
+                <button type="button" class="theme-option" data-theme="golden-amber">Golden Amber</button>
+                <button type="button" class="theme-option" data-theme="midnight-blue">Midnight Blue</button>
+                <button type="button" class="theme-option" data-theme="neon-pink">Neon Pink</button>
+                <button type="button" class="theme-option" data-theme="arctic-light">Arctic Light</button>
+                <button type="button" class="theme-option" data-theme="forest-jade">Forest Jade</button>
+                <button type="button" class="theme-option" data-theme="solar-orange">Solar Orange</button>
+                <button type="button" class="theme-option" data-theme="oceanic-teal">Oceanic Teal</button>
+                <button type="button" class="theme-option" data-theme="obsidian-rose">Obsidian Rose</button>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="header-box">
+        <h1>WELCOME TO QUIZ SYSTEM</h1>
+        <p>Developed by Alamgir Shah</p>
+    </div>
+
+    <!-- 1. MAIN MENU SCREEN (5 GLASSMORPHISM CARDS, SHORTCUTS 1-5) -->
     <div id="screen-main" class="screen active">
-        <div class="menu-grid">
-            <button class="btn" onclick="openSubjectSelect('quiz')">
-                <span class="num">1.</span> Start Quiz
+        <div class="menu-grid main-menu-cards">
+            <button class="btn menu-card-item" onclick="openSubjectSelect('quiz')">
+                <span class="menu-card-left">
+                    <span class="num">1.</span>
+                    <span class="menu-card-title">Start Quiz</span>
+                </span>
+                <span class="key-hint">Key 1</span>
             </button>
-            <button class="btn" onclick="openHighScores()">
-                <span class="num">2.</span> View High Scores
+
+            <button class="btn menu-card-item menu-card-ai" onclick="openStudentAIGenerator()">
+                <span class="menu-card-left">
+                    <span class="num">2.</span>
+                    <span class="menu-card-title">✨ Quiz with AI</span>
+                </span>
+                <span class="ai-badge-pill">AI Live</span>
             </button>
-            <button class="btn" onclick="openAdminLogin()" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
-                <span><span class="num">3.</span> Admin Panel (Manage Questions &amp; Results)</span>
+
+            <button class="btn menu-card-item" onclick="openHighScores()">
+                <span class="menu-card-left">
+                    <span class="num">3.</span>
+                    <span class="menu-card-title">View High Scores &amp; Leaderboard</span>
+                </span>
+                <span class="key-hint">Key 3</span>
+            </button>
+
+            <button class="btn menu-card-item" onclick="openAdminLogin()">
+                <span class="menu-card-left">
+                    <span class="num">4.</span>
+                    <span class="menu-card-title">Admin Panel &amp; AI Question Studio</span>
+                </span>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="flex-shrink: 0;">
                     <path d="M7 11V7a5 5 0 0 1 10 0v4" stroke="#cbd5e1" stroke-width="2.4" stroke-linecap="round"/>
                     <rect x="4" y="10" width="16" height="12" rx="3" fill="#f59e0b"/>
@@ -31,65 +88,129 @@
                     <path d="M12 16.5v2" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round"/>
                 </svg>
             </button>
-            <button class="btn btn-danger" onclick="exitSystem()">
-                <span class="num">4.</span> Exit
+
+            <button class="btn btn-danger menu-card-item" onclick="exitSystem()">
+                <span class="menu-card-left">
+                    <span class="num">5.</span>
+                    <span class="menu-card-title">Exit</span>
+                </span>
+                <span class="key-hint">Key 5</span>
             </button>
         </div>
     </div>
 
-    <!-- 2. SUBJECT SELECTION SCREEN -->
+    <!-- 2. SUBJECT SELECTION & 2-OPTION QUIZ CONFIGURATION SCREEN -->
     <div id="screen-subject" class="screen">
-        <h3 style="color: var(--cyan); margin-bottom: 15px;" id="subject-screen-title">SELECT SUBJECT</h3>
-        <div id="student-name-box" class="form-group" style="display:none;">
+        <div class="section-header-row">
+            <h3 style="color: var(--cyan); margin: 0;" id="subject-screen-title">SELECT SUBJECT</h3>
+            <button type="button" class="btn btn-danger btn-sm" onclick="showScreen('screen-main')">&larr; Back to Main Menu</button>
+        </div>
+
+        <div id="student-name-box" class="form-group" style="display:none; margin-top: 14px;">
             <label for="student-name">Enter Your Name:</label>
             <input type="text" id="student-name" placeholder="e.g. Alamgir Shah">
         </div>
+
+        <!-- 2-OPTION QUIZ CONFIGURATION PANEL -->
+        <div id="quiz-config-panel" class="config-panel">
+            <div class="config-panel-title">Quiz Configuration</div>
+            <div class="config-grid-2">
+                <div class="form-group" style="margin-bottom: 0;">
+                    <div class="config-label-row">
+                        <label for="quiz-mcq-count" style="margin-bottom: 0;">Number of MCQs:</label>
+                        <span class="limit-hint">Max 30 MCQs per session</span>
+                    </div>
+                    <select id="quiz-mcq-count">
+                        <option value="5">5 MCQs</option>
+                        <option value="10" selected>10 MCQs (Default)</option>
+                        <option value="15">15 MCQs</option>
+                        <option value="20">20 MCQs</option>
+                        <option value="25">25 MCQs</option>
+                        <option value="30">30 MCQs (Max Limit)</option>
+                    </select>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label>Time per MCQ:</label>
+                    <div class="time-auto-badge" id="quiz-time-summary-badge">
+                        <span class="badge-main">Auto: 45s / MCQ</span>
+                        <span class="badge-sub" id="quiz-total-time-display">Total: 7m 30s</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div id="subject-alert" class="alert alert-error"></div>
-        <div class="menu-grid" id="subject-buttons-list"></div>
-    </div>
+        <div class="subject-grid-2col" id="subject-buttons-list"></div>
 
-    <!-- 2.5. QUIZ INSTRUCTIONS SCREEN -->
+        <div style="margin-top: 16px;">
+            <button type="button" class="btn btn-danger" onclick="showScreen('screen-main')">&larr; Back to Main Menu</button>
+        </div>
+    </div>
+    <!-- 2.5. QUIZ INSTRUCTIONS & GUIDELINES SCREEN -->
     <div id="screen-instructions" class="screen">
-        <div style="border: 2px solid var(--cyan); border-radius: 10px; padding: 15px; margin-bottom: 18px; background: rgba(0, 229, 255, 0.05);">
-            <h3 style="color: #ffffff; text-align: center; margin-bottom: 10px; letter-spacing: 1px;">-- QUIZ INSTRUCTIONS &amp; GUIDELINES --</h3>
-            <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 0.95rem;">
-                <span style="color: #00e676; font-weight: 700;">Candidate: <span id="inst-candidate-name" style="color: #ffffff; font-weight: 500;"></span></span>
-                <span style="color: var(--yellow); font-weight: 700;">Subject: <span id="inst-subject-name" style="color: #ffffff; font-weight: 500;"></span></span>
+        <div class="instructions-header-card">
+            <h3 class="instructions-title">-- QUIZ INSTRUCTIONS &amp; GUIDELINES --</h3>
+            <div class="metadata-pills-grid">
+                <div class="meta-pill">
+                    <span class="meta-label">Candidate:</span>
+                    <span id="inst-candidate-name" class="meta-val"></span>
+                </div>
+                <div class="meta-pill">
+                    <span class="meta-label">Subject:</span>
+                    <span id="inst-subject-name" class="meta-val"></span>
+                </div>
+                <div class="meta-pill">
+                    <span class="meta-label">Questions:</span>
+                    <span id="inst-question-count" class="meta-val">10 MCQs</span>
+                </div>
+                <div class="meta-pill">
+                    <span class="meta-label">Time Limit:</span>
+                    <span id="inst-time-limit" class="meta-val">45s / MCQ (7m 30s)</span>
+                </div>
             </div>
         </div>
 
-        <div class="menu-grid" style="gap: 10px; margin-bottom: 20px;">
-            <div class="btn" style="cursor: default; text-align: left;">
-                <span style="color: #00e676; font-weight: 700;">1)</span> <strong>Question Format:</strong> Each question carries 1 mark with four options (A, B, C, or D).
+        <div class="menu-grid instruction-cards-list" style="gap: 10px; margin-bottom: 20px;">
+            <div class="btn instruction-item" style="cursor: default; text-align: left;">
+                <span class="inst-icon">📝</span>
+                <span><strong>Question Format:</strong> Each question carries 1 mark with four options (A, B, C, or D).</span>
             </div>
-            <div class="btn" style="cursor: default; text-align: left;">
-                <span style="color: #00e676; font-weight: 700;">2)</span> <strong>Time Limit:</strong> You have 45 seconds to answer each question before the timer expires.
+            <div class="btn instruction-item" style="cursor: default; text-align: left;">
+                <span class="inst-icon">⏱️</span>
+                <span><strong>Time Limit:</strong> You have 45 seconds to answer each question before the timer expires.</span>
             </div>
-            <div class="btn" style="cursor: default; text-align: left;">
-                <span style="color: #00e676; font-weight: 700;">3)</span> <strong>Valid Input:</strong> Click on A, B, C, or D (or press A-D keys) to submit your answer.
+            <div class="btn instruction-item" style="cursor: default; text-align: left;">
+                <span class="inst-icon">🎯</span>
+                <span><strong>Valid Input:</strong> Click on A, B, C, or D (or press A-D keys) to submit your answer.</span>
             </div>
-            <div class="btn" style="cursor: default; text-align: left;">
-                <span style="color: #00e676; font-weight: 700;">4)</span> <strong>No Backtracking:</strong> Once an answer is submitted, you cannot return to previous questions.
+            <div class="btn instruction-item" style="cursor: default; text-align: left;">
+                <span class="inst-icon">🔒</span>
+                <span><strong>No Backtracking:</strong> Once an answer is submitted, you cannot return to previous questions.</span>
             </div>
-            <div class="btn" style="cursor: default; text-align: left;">
-                <span style="color: #00e676; font-weight: 700;">5)</span> <strong>Final Submission:</strong> Your result will be displayed automatically after the last question.
+            <div class="btn instruction-item" style="cursor: default; text-align: left;">
+                <span class="inst-icon">🏆</span>
+                <span><strong>Final Submission:</strong> Your result will be displayed automatically after the last question.</span>
             </div>
         </div>
 
-        <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
-            <button class="btn btn-danger" style="width: auto; min-width: 130px; text-align: center;" onclick="showScreen('screen-subject')">Back</button>
-            <button id="btn-confirm-start-quiz" class="btn" style="width: auto; min-width: 190px; text-align: center; background: #00c853; border-color: #00e676; color: #ffffff; font-weight: 700;" onclick="confirmAndStartQuiz()">Start Quiz Now ▶</button>
+        <div class="action-buttons-row">
+            <button type="button" class="btn btn-danger" style="width: auto; min-width: 140px; text-align: center;" onclick="showScreen('screen-subject')">&larr; Back</button>
+            <button type="button" id="btn-confirm-start-quiz" class="btn btn-success" style="width: auto; min-width: 210px; text-align: center; font-weight: 700;" onclick="confirmAndStartQuiz()">Start Quiz Now ▶</button>
         </div>
     </div>
+
     <!-- 3. QUIZ ENGINE SCREEN -->
     <div id="screen-quiz" class="screen">
         <div class="quiz-top-bar">
-            <span id="quiz-subject-title" style="color: var(--cyan); font-weight: 700;">SUBJECT</span>
-            <span id="quiz-q-counter" style="color: var(--yellow); font-weight: 700;">Question 1 of 4</span>
+            <span id="quiz-subject-title" class="quiz-subject-heading">SUBJECT</span>
+            <div class="quiz-status-badges">
+                <span id="quiz-q-counter" class="q-counter-pill">Question 1 of 10</span>
+                <div id="timer-label" class="timer-text timer-badge-glow" style="color: #00e676;">[ Time Left: 45s ]</div>
+            </div>
         </div>
 
         <div class="timer-wrapper">
-            <div id="timer-label" class="timer-text" style="color: #00e676;">[ Time Left: 45s ]</div>
             <div class="progress-track">
                 <div id="timer-bar" class="progress-fill"></div>
             </div>
@@ -101,56 +222,97 @@
         </div>
 
         <div id="quiz-feedback" class="alert"></div>
+
+        <div class="quiz-footer-actions">
+            <button type="button" id="btn-quit-quiz" class="btn btn-danger btn-sm" onclick="quitActiveQuiz()">&#10005; Quit Quiz</button>
+        </div>
     </div>
 
     <!-- 4. QUIZ SUBMISSION CONFIRMATION SCREEN -->
     <div id="screen-submit" class="screen">
-        <div class="question-card" style="text-align: center;">
+        <div class="question-card submit-confirm-card" style="text-align: center;">
+            <div class="submit-check-circle">&#10003;</div>
             <h3 style="color: var(--yellow); margin-bottom: 10px;">All Questions Completed!</h3>
-            <p style="color: var(--text-muted); margin-bottom: 20px;">
+            <div id="submit-summary-pill" class="summary-pill">Ready to generate your official report</div>
+            <p style="color: var(--text-muted); margin: 14px 0 22px;">
                 Click below to submit your quiz and generate your official Performance Result Card.
             </p>
             <div id="submit-alert" class="alert alert-error"></div>
-            <button id="btn-submit-quiz" class="btn btn-success" onclick="finalizeAndShowResult()">
-                Submit Quiz &amp; View Results
+            <button id="btn-submit-quiz" class="btn btn-success" style="max-width: 340px; margin: 0 auto;" onclick="finalizeAndShowResult()">
+                Submit Quiz &amp; View Results &rarr;
             </button>
         </div>
     </div>
 
     <!-- 5. RESULT CARD SCREEN -->
     <div id="screen-result" class="screen">
-        <h3 style="color: var(--yellow); text-align: center; margin-bottom: 15px;">
+        <h3 style="color: var(--yellow); text-align: center; margin-bottom: 18px;">
             -- QUIZ RESULT CARD (STUDENT PERFORMANCE REPORT) --
         </h3>
-        <div class="table-wrap">
-            <table>
-                <tbody>
-                    <tr><th>Student Name</th><td id="res-name"></td></tr>
-                    <tr><th>Subject</th><td id="res-subject"></td></tr>
-                    <tr><th>Total Marks</th><td id="res-marks"></td></tr>
-                    <tr><th>Percentage</th><td id="res-percent"></td></tr>
-                    <tr><th>Grade</th><td id="res-grade" style="color: var(--yellow); font-weight: 700;"></td></tr>
-                    <tr><th>Status</th><td id="res-status" style="font-weight: 700;"></td></tr>
-                </tbody>
-            </table>
+
+        <div id="result-card-layout" class="result-card-grid">
+            <!-- Left: Circular Percentage Score Ring & Grade Badge -->
+            <div class="result-ring-panel" id="result-ring-panel">
+                <div class="score-ring-wrap">
+                    <svg class="score-ring-svg" viewBox="0 0 140 140">
+                        <circle class="score-ring-bg" cx="70" cy="70" r="58"></circle>
+                        <circle id="res-ring-progress" class="score-ring-progress" cx="70" cy="70" r="58"></circle>
+                    </svg>
+                    <div class="score-ring-center">
+                        <span id="res-ring-percent" class="ring-percent-val">0%</span>
+                        <span class="ring-percent-label">SCORE</span>
+                    </div>
+                </div>
+                <div id="res-grade-badge" class="result-grade-badge">GRADE: -</div>
+            </div>
+
+            <!-- Right: Key-Value Performance Report Table -->
+            <div class="table-wrap result-details-panel" style="margin-bottom: 0;">
+                <table>
+                    <tbody>
+                        <tr><th>Student Name</th><td id="res-name"></td></tr>
+                        <tr><th>Subject</th><td id="res-subject"></td></tr>
+                        <tr><th>Total Marks</th><td id="res-marks"></td></tr>
+                        <tr><th>Percentage</th><td id="res-percent"></td></tr>
+                        <tr><th>Grade</th><td id="res-grade" style="color: var(--yellow); font-weight: 700;"></td></tr>
+                        <tr><th>Status</th><td id="res-status" style="font-weight: 700;"></td></tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
-        <div id="res-score-msg" class="alert alert-success" style="display: block;">
-            [✓] Your data is saved!
+
+        <div id="res-score-msg" class="alert alert-success" style="display: block; margin-top: 16px;">
+            [✓] Your data is saved live to Leaderboard!
         </div>
-        <button class="btn btn-primary" onclick="showScreen('screen-main')">Back to Main Menu</button>
+
+        <div class="result-actions-row">
+            <button type="button" class="btn btn-primary" onclick="showScreen('screen-main')">&larr; Back to Main Menu</button>
+            <button type="button" class="btn btn-success" onclick="openHighScores()">🏆 View Leaderboard</button>
+        </div>
     </div>
 
-    <!-- 6. HIGH SCORES SCREEN (USER PRIVATE RECORDS) -->
+    <!-- 6. HIGH SCORES & LEADERBOARD SCREEN -->
     <div id="screen-scores" class="screen">
-        <div class="flex-between" style="margin-bottom: 15px;">
-            <h3 style="color: var(--yellow);">MY QUIZ RECORDS</h3>
-            <button id="btn-clear-scores" class="btn btn-danger btn-sm" onclick="clearHighScores()">Clear My Records</button>
+        <div class="flex-between" style="margin-bottom: 15px; flex-wrap: wrap; gap: 10px;">
+            <h3 style="color: var(--yellow); margin: 0;">HIGH SCORES &amp; LEADERBOARD</h3>
+            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                <select id="scores-subject-filter" style="width: auto; padding: 8px 12px; font-size: 0.9rem;" onchange="renderHighScoresTable()">
+                    <option value="ALL">All Subjects</option>
+                    <option value="C++ Programming">C++ Programming</option>
+                    <option value="Computer Fundamentals">Computer Fundamentals</option>
+                    <option value="Artificial Intelligence">Artificial Intelligence</option>
+                    <option value="ICT">ICT</option>
+                    <option value="All Subjects">All Subjects</option>
+                </select>
+                <button id="btn-clear-scores" class="btn btn-danger btn-sm" onclick="clearHighScores()">Clear My Records</button>
+            </div>
         </div>
         <div id="scores-alert" class="alert"></div>
         <div class="table-wrap">
             <table>
                 <thead>
                     <tr>
+                        <th>Rank</th>
                         <th>Student Name</th>
                         <th>Subject</th>
                         <th>Marks</th>
@@ -161,9 +323,7 @@
                 <tbody id="scores-tbody"></tbody>
             </table>
         </div>
-        <button class="btn btn-danger" onclick="showScreen('screen-main')">
-            <span class="num">0.</span> Back to Main Menu
-        </button>
+        <button class="btn btn-danger" onclick="showScreen('screen-main')">&larr; Back to Main Menu</button>
     </div>
     <!-- 7. ADMIN LOGIN SCREEN -->
     <div id="screen-admin-login" class="screen">
@@ -197,10 +357,9 @@
             <button class="btn" onclick="openAdminAllResults()">
                 <span class="num">4.</span> View All Students Results
             </button>
-                        <button class="btn" onclick="openAdminAIGenerator()">
-                <span class="num">5.</span> ✨ AI Question Generator
+            <button class="btn" onclick="openAdminAIGenerator()">
+                <span class="num">5.</span> ✨ AI Question Studio
             </button>
-
             <button class="btn btn-danger" onclick="showScreen('screen-main')">
                 <span class="num">0.</span> Back to Main Menu
             </button>
@@ -271,6 +430,7 @@
             <span class="num">0.</span> Back to Subject Selection
         </button>
     </div>
+
     <!-- 11. EDIT QUESTION SCREEN -->
     <div id="screen-admin-edit" class="screen">
         <h3 style="color: var(--yellow); margin-bottom: 15px;">EDIT CUSTOM QUESTION</h3>
@@ -328,8 +488,8 @@
 
     <!-- 13. ADMIN ALL STUDENTS RESULTS SCREEN -->
     <div id="screen-admin-results" class="screen">
-        <div class="flex-between" style="margin-bottom: 15px;">
-            <h3 style="color: var(--yellow);">ALL STUDENTS RESULTS</h3>
+        <div class="flex-between" style="margin-bottom: 15px; flex-wrap: wrap; gap: 10px;">
+            <h3 style="color: var(--yellow); margin: 0;">ALL STUDENTS RESULTS</h3>
             <select id="admin-subject-filter" style="width: auto; padding: 8px 12px; font-size: 0.9rem;" onchange="loadAdminAllResults()">
                 <option value="ALL">All Subjects</option>
                 <option value="C++ Programming">C++ Programming</option>
@@ -361,153 +521,181 @@
             <span class="num">0.</span> Back to Admin Panel
         </button>
     </div>
-        <!-- 14. STUDENT AI QUIZ GENERATOR SCREEN -->
+    <!-- 14. STUDENT AI QUIZ GENERATOR SCREEN (INSTANT AI GENERATOR) -->
     <div id="screen-ai-student" class="screen">
-        <h3 style="color: var(--cyan); margin-bottom: 15px;">✨ QUIZ WITH AI - CUSTOM GENERATOR</h3>
+        <div class="section-header-row" style="margin-bottom: 14px;">
+            <h3 style="color: var(--cyan); margin: 0;">✨ QUIZ WITH AI — INSTANT GENERATOR</h3>
+            <button type="button" class="btn btn-danger btn-sm" onclick="showScreen('screen-main')">&larr; Back</button>
+        </div>
         <div id="ai-student-alert" class="alert"></div>
 
         <div class="form-group">
-            <label for="ai-student-topic">Enter Any Topic (Any Subject / Language):</label>
-            <input type="text" id="ai-student-topic" placeholder="e.g., Photosynthesis, Pashto Grammar, C++ Pointers">
+            <label for="ai-student-name">Enter Your Name:</label>
+            <input type="text" id="ai-student-name" placeholder="e.g. Alamgir Shah">
         </div>
 
         <div class="form-group">
-            <label>Select Difficulty Level:</label>
-            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;" id="ai-student-diff-group">
-                <button type="button" class="btn ai-diff-pill" data-diff="Easy" onclick="selectAIDifficulty('student', 'Easy')" style="justify-content: center;">✓ Easy</button>
-                <button type="button" class="btn ai-diff-pill" data-diff="Medium" onclick="selectAIDifficulty('student', 'Medium')" style="justify-content: center;">Medium</button>
-                <button type="button" class="btn ai-diff-pill" data-diff="Hard" onclick="selectAIDifficulty('student', 'Hard')" style="justify-content: center;">Hard</button>
+            <label for="ai-student-topic">Quiz Topic / Subject:</label>
+            <input type="text" id="ai-student-topic" placeholder="e.g., Photosynthesis, Pashto Grammar, Programming Pointers">
+        </div>
+
+        <div class="ai-config-grid-3">
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="ai-student-difficulty">Difficulty Level:</label>
+                <select id="ai-student-difficulty" onchange="selectAIDifficulty('student', this.value)">
+                    <option value="Easy">Easy</option>
+                    <option value="Medium" selected>Medium (Default)</option>
+                    <option value="Hard">Hard</option>
+                </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="ai-student-language">Language:</label>
+                <select id="ai-student-language">
+                    <option value="English" selected>English</option>
+                    <option value="Urdu">Urdu</option>
+                    <option value="Pashto">Pashto</option>
+                </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <div class="config-label-row">
+                    <label for="ai-student-count" style="margin-bottom: 0;">Number of MCQs:</label>
+                </div>
+                <select id="ai-student-count">
+                    <option value="5">5 MCQs</option>
+                    <option value="10" selected>10 MCQs (Default)</option>
+                    <option value="15">15 MCQs</option>
+                    <option value="20">20 MCQs</option>
+                    <option value="25">25 MCQs</option>
+                    <option value="30">30 MCQs (Max Limit)</option>
+                </select>
             </div>
         </div>
 
-        <div class="form-group">
-            <label for="ai-student-count">Number of MCQs:</label>
-            <select id="ai-student-count">
-                <option value="5">5 MCQs</option>
-                <option value="10" selected>10 MCQs</option>
-                <option value="15">15 MCQs</option>
-            </select>
+        <div class="time-auto-badge" style="margin: 14px 0 18px;">
+            <span class="badge-main">Auto: 45s / MCQ</span>
+            <span class="badge-sub" id="ai-student-total-time">Total: 7m 30s (Max 30 MCQs)</span>
         </div>
 
-        <div style="display: grid; gap: 10px;">
-            <button id="btn-generate-student-ai" class="btn btn-success" onclick="generateAndStartStudentAIQuiz()">
-                Generate &amp; Start AI Quiz ▶
-            </button>
-            <button class="btn btn-danger" onclick="openSubjectSelect('quiz')">
-                <span class="num">0.</span> Back to Subjects
+        <div class="action-buttons-row">
+            <button type="button" class="btn btn-danger" style="width: auto; min-width: 130px; text-align: center;" onclick="showScreen('screen-main')">&larr; Back</button>
+            <button type="button" id="btn-generate-student-ai" class="btn btn-success" style="width: auto; min-width: 240px; text-align: center; font-weight: 700;" onclick="generateAndStartStudentAIQuiz()">
+                🚀 Generate &amp; Start AI Quiz
             </button>
         </div>
     </div>
-    <!-- 15. ADMIN AI QUESTION GENERATOR SCREEN -->
-<!-- 15. ADMIN AI QUESTION GENERATOR & STUDIO SCREEN -->
-<div id="screen-ai-admin" class="screen">
-  <div class="flex-between" style="margin-bottom: 14px; flex-wrap: wrap; gap: 8px;">
-    <h3 style="color: var(--cyan); margin: 0;">✨ AI QUESTION STUDIO</h3>
-    <div style="display: flex; gap: 6px; font-size: 11px;">
-      <span style="background: rgba(16,185,129,0.15); color: #10b981; border: 1px solid #10b981; padding: 3px 8px; border-radius: 12px;">● Supabase Live</span>
-      <span style="background: rgba(56,189,248,0.15); color: #38bdf8; border: 1px solid #38bdf8; padding: 3px 8px; border-radius: 12px;">✦ Gemini AI Active</span>
-    </div>
-  </div>
 
-  <div id="ai-admin-alert" class="alert"></div>
-
-  <!-- Source Mode Tabs -->
-  <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 15px; background: rgba(0,0,0,0.25); padding: 5px; border-radius: 8px;">
-    <button type="button" id="tab-src-topic" class="btn btn-sm btn-primary" onclick="switchAiSourceMode('topic')">✨ By Topic</button>
-    <button type="button" id="tab-src-pdf" class="btn btn-sm" style="background: transparent;" onclick="switchAiSourceMode('pdf')">📄 PDF / Notes</button>
-    <button type="button" id="tab-src-code" class="btn btn-sm" style="background: transparent;" onclick="switchAiSourceMode('code')">💻 Code Snippet</button>
-  </div>
-
-  <div class="form-group">
-    <label for="ai-admin-subject">Target Subject:</label>
-    <select id="ai-admin-subject">
-      <option value="C++ Programming">C++ Programming</option>
-      <option value="Computer Fundamentals">Computer Fundamentals</option>
-      <option value="Artificial Intelligence">Artificial Intelligence</option>
-      <option value="ICT">ICT</option>
-    </select>
-  </div>
-
-  <!-- Mode 1: By Topic -->
-  <div id="box-src-topic" class="form-group">
-    <label for="ai-admin-topic">Topic Name:</label>
-    <input type="text" id="ai-admin-topic" placeholder="e.g., C++ Pointers, Neural Networks, OSI Model">
-  </div>
-
-  <!-- Mode 2: PDF / Notes Upload -->
-  <div id="box-src-pdf" class="form-group" style="display: none;">
-    <label>Upload Lecture PDF / TXT (File Explorer):</label>
-    <input type="file" id="ai-admin-file" accept=".pdf,.txt" onchange="handleAiFileUpload(event)" style="padding: 8px; background: rgba(255,255,255,0.05); border: 1px dashed var(--cyan); border-radius: 6px; width: 100%; color: #fff; margin-bottom: 8px;">
-    <label for="ai-admin-notes">Or Paste / Edit Extracted Notes:</label>
-    <textarea id="ai-admin-notes" rows="4" placeholder="Upload a PDF above or paste your lecture notes here..." style="width: 100%; background: rgba(0,0,0,0.3); color: #fff; border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; padding: 10px;"></textarea>
-  </div>
-
-  <!-- Mode 3: Code Snippet -->
-  <div id="box-src-code" class="form-group" style="display: none;">
-    <label for="ai-admin-code">Paste C++ / Python Code Snippet:</label>
-    <textarea id="ai-admin-code" rows="5" placeholder="#include <iostream>&#10;using namespace std;&#10;int main() { int x = 5; cout << ++x; return 0; }" style="width: 100%; font-family: monospace; background: #0b1120; color: #38bdf8; border: 1px solid rgba(56,189,248,0.3); border-radius: 6px; padding: 10px;"></textarea>
-  </div>
-
-  <!-- Difficulty, Style & Count -->
-  <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 15px;">
-    <div class="form-group" style="margin-bottom: 0;">
-      <label for="ai-admin-difficulty">Difficulty:</label>
-      <select id="ai-admin-difficulty">
-        <option value="Easy">Easy</option>
-        <option value="Medium" selected>Medium</option>
-        <option value="Hard">Hard</option>
-      </select>
-    </div>
-    <div class="form-group" style="margin-bottom: 0;">
-      <label for="ai-admin-style">Question Style:</label>
-      <select id="ai-admin-style">
-        <option value="Conceptual" selected>Conceptual</option>
-        <option value="Code Output">Code Output</option>
-        <option value="Scenario-Based">Scenario-Based</option>
-      </select>
-    </div>
-    <div class="form-group" style="margin-bottom: 0;">
-      <label for="ai-admin-count">Count:</label>
-      <select id="ai-admin-count">
-        <option value="5">5 MCQs</option>
-        <option value="10" selected>10 MCQs</option>
-        <option value="15">15 MCQs</option>
-      </select>
-    </div>
-  </div>
-
-  <div style="display: grid; gap: 10px; margin-bottom: 20px;">
-    <button id="btn-generate-admin-ai" class="btn btn-primary" onclick="generateAdminAIMCQ()">
-      ✨ Generate MCQs with AI Studio
-    </button>
-  </div>
-
-  <!-- Review & Studio Toolbar -->
-  <div id="ai-admin-preview-section" style="display: none;">
-    <div class="flex-between" style="margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
-      <div style="display: flex; align-items: center; gap: 8px;">
-        <h4 style="color: var(--yellow); margin: 0;">AI GENERATED MCQS PREVIEW (<span id="ai-preview-count">0</span> Questions)</h4>
-        <span id="ai-dup-badge" style="font-size: 11px; padding: 2px 8px; border-radius: 10px; background: rgba(16,185,129,0.15); color: #10b981;">✓ Duplicate Check Ready</span>
+    <!-- 15. ADMIN AI QUESTION GENERATOR & STUDIO SCREEN -->
+    <div id="screen-ai-admin" class="screen">
+      <div class="flex-between" style="margin-bottom: 14px; flex-wrap: wrap; gap: 8px;">
+        <h3 style="color: var(--cyan); margin: 0;">✨ AI QUESTION STUDIO</h3>
+        <div style="display: flex; gap: 6px; font-size: 11px;">
+          <span style="background: rgba(16,185,129,0.15); color: #10b981; border: 1px solid #10b981; padding: 3px 8px; border-radius: 12px;">● Supabase Live</span>
+          <span style="background: rgba(56,189,248,0.15); color: #38bdf8; border: 1px solid #38bdf8; padding: 3px 8px; border-radius: 12px;">✦ Gemini AI Active</span>
+        </div>
       </div>
-      <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-        <button type="button" class="btn btn-sm" style="border-color: #10b981; color: #10b981;" onclick="toggleSelectAllAiMCQs()">☑ Select All</button>
-        <button type="button" class="btn btn-sm" style="border-color: #a855f7; color: #a855f7;" onclick="exportAiMCQsJSON()">⬇ Export JSON</button>
-        <button type="button" id="btn-regen-all-ai" class="btn btn-sm" style="border-color: var(--cyan); color: var(--cyan);" onclick="generateAdminAIMCQ()">🔄 Regenerate All</button>
-        <button type="button" class="btn btn-sm" onclick="addBlankAdminAIMCQ()">+ Add Question</button>
+
+      <div id="ai-admin-alert" class="alert"></div>
+
+      <!-- Source Mode Tabs -->
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 15px; background: rgba(0,0,0,0.25); padding: 5px; border-radius: 8px;">
+        <button type="button" id="tab-src-topic" class="btn btn-sm btn-primary" onclick="switchAiSourceMode('topic')">✨ By Topic</button>
+        <button type="button" id="tab-src-pdf" class="btn btn-sm" style="background: transparent;" onclick="switchAiSourceMode('pdf')">📄 PDF / Notes</button>
+        <button type="button" id="tab-src-code" class="btn btn-sm" style="background: transparent;" onclick="switchAiSourceMode('code')">💻 Code Snippet</button>
       </div>
+
+      <div class="form-group">
+        <label for="ai-admin-subject">Target Subject:</label>
+        <select id="ai-admin-subject">
+          <option value="C++ Programming">C++ Programming</option>
+          <option value="Computer Fundamentals">Computer Fundamentals</option>
+          <option value="Artificial Intelligence">Artificial Intelligence</option>
+          <option value="ICT">ICT</option>
+        </select>
+      </div>
+
+      <!-- Mode 1: By Topic -->
+      <div id="box-src-topic" class="form-group">
+        <label for="ai-admin-topic">Topic Name:</label>
+        <input type="text" id="ai-admin-topic" placeholder="e.g., Pointers, Neural Networks, OSI Model">
+      </div>
+      <!-- Mode 2: PDF / Notes Upload -->
+      <div id="box-src-pdf" class="form-group" style="display: none;">
+        <label>Upload Lecture PDF / TXT (File Explorer):</label>
+        <input type="file" id="ai-admin-file" accept=".pdf,.txt" onchange="handleAiFileUpload(event)" style="padding: 8px; background: rgba(255,255,255,0.05); border: 1px dashed var(--cyan); border-radius: 6px; width: 100%; color: #fff; margin-bottom: 8px;">
+        <label for="ai-admin-notes">Or Paste / Edit Extracted Notes:</label>
+        <textarea id="ai-admin-notes" rows="4" placeholder="Upload a PDF above or paste your lecture notes here..." style="width: 100%; background: rgba(0,0,0,0.3); color: #fff; border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; padding: 10px;"></textarea>
+      </div>
+
+      <!-- Mode 3: Code Snippet -->
+      <div id="box-src-code" class="form-group" style="display: none;">
+        <label for="ai-admin-code">Paste Code Snippet:</label>
+        <textarea id="ai-admin-code" rows="5" placeholder="#include <iostream>
+using namespace std;
+int main() { int x = 5; cout << ++x; return 0; }" style="width: 100%; font-family: monospace; background: #0b1120; color: #38bdf8; border: 1px solid rgba(56,189,248,0.3); border-radius: 6px; padding: 10px;"></textarea>
+      </div>
+
+      <!-- Difficulty, Style & Count -->
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 15px;">
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="ai-admin-difficulty">Difficulty:</label>
+          <select id="ai-admin-difficulty">
+            <option value="Easy">Easy</option>
+            <option value="Medium" selected>Medium</option>
+            <option value="Hard">Hard</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="ai-admin-style">Question Style:</label>
+          <select id="ai-admin-style">
+            <option value="Conceptual" selected>Conceptual</option>
+            <option value="Code Output">Code Output</option>
+            <option value="Scenario-Based">Scenario-Based</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="ai-admin-count">Count:</label>
+          <select id="ai-admin-count">
+            <option value="5">5 MCQs</option>
+            <option value="10" selected>10 MCQs</option>
+            <option value="15">15 MCQs</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display: grid; gap: 10px; margin-bottom: 20px;">
+        <button id="btn-generate-admin-ai" class="btn btn-primary" onclick="generateAdminAIMCQ()">
+          ✨ Generate MCQs with AI Studio
+        </button>
+      </div>
+
+      <!-- Review & Studio Toolbar -->
+      <div id="ai-admin-preview-section" style="display: none;">
+        <div class="flex-between" style="margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <h4 style="color: var(--yellow); margin: 0;">AI GENERATED MCQS PREVIEW (<span id="ai-preview-count">0</span> Questions)</h4>
+            <span id="ai-dup-badge" style="font-size: 11px; padding: 2px 8px; border-radius: 10px; background: rgba(16,185,129,0.15); color: #10b981;">✓ Duplicate Check Ready</span>
+          </div>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-sm" style="border-color: #10b981; color: #10b981;" onclick="toggleSelectAllAiMCQs()">☑ Select All</button>
+            <button type="button" class="btn btn-sm" style="border-color: #a855f7; color: #a855f7;" onclick="exportAiMCQsJSON()">⬇ Export JSON</button>
+            <button type="button" id="btn-regen-all-ai" class="btn btn-sm" style="border-color: var(--cyan); color: var(--cyan);" onclick="generateAdminAIMCQ()">🔄 Regenerate All</button>
+            <button type="button" class="btn btn-sm" onclick="addBlankAdminAIMCQ()">+ Add Question</button>
+          </div>
+        </div>
+
+        <div id="ai-admin-preview-list"></div>
+
+        <div style="display: grid; gap: 10px; margin-top: 15px;">
+          <button id="btn-save-all-ai-supabase" class="btn btn-success" onclick="saveAllApprovedAIToSupabase()">
+            Save Approved (<span id="ai-approved-count">0</span>) to Supabase (Live) ✓
+          </button>
+        </div>
+      </div>
+
+      <button class="btn btn-danger" style="margin-top: 15px;" onclick="showScreen('screen-admin-panel')"><span class="num">0.</span> Back to Admin Panel</button>
     </div>
-
-    <div id="ai-admin-preview-list"></div>
-
-    <div style="display: grid; gap: 10px; margin-top: 15px;">
-      <button id="btn-save-all-ai-supabase" class="btn btn-success" onclick="saveAllApprovedAIToSupabase()">
-        Save Approved (<span id="ai-approved-count">0</span>) to Supabase (Live) ✓
-      </button>
-    </div>
-  </div>
-
-  <button class="btn btn-danger" style="margin-top: 15px;" onclick="showScreen('screen-admin-panel')"><span class="num">0.</span> Back to Admin Panel</button>
-</div>
 
 </div>
 
@@ -532,7 +720,7 @@
 <script src="js/admin.js"></script>
 <script>
   (function(){
-    const base = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+    const base = "https://cloudflare.com";
     const s = document.createElement("script");
     s.src = base + "pdf.min.js";
     s.onload = () => { pdfjsLib.GlobalWorkerOptions.workerSrc = base + "pdf.worker.min.js"; };
@@ -543,3 +731,4 @@
 
 </body>
 </html>
+
