@@ -719,11 +719,15 @@ int main() { int x = 5; cout << ++x; return 0; }" style="width: 100%; font-famil
 <script src="js/scores.js"></script>
 <script src="js/admin.js"></script>
 <script>
-  (function(){
-    const base = "https://cloudflare.com";
-    const s = document.createElement("script");
-    s.src = base + "pdf.min.js";
-    s.onload = () => { pdfjsLib.GlobalWorkerOptions.workerSrc = base + "pdf.worker.min.js"; };
+  (function() {
+var cdn = "https://" + ["cdnjs", "cloudflare", "com"].join(".") + "/ajax/libs/pdf.js/3.11.174/";
+    var s = document.createElement("script");
+    s.src = cdn + "pdf.min.js";
+    s.onload = function() {
+      if (typeof pdfjsLib !== "undefined") {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = cdn + "pdf.worker.min.js";
+      }
+    };
     document.head.appendChild(s);
   })();
 </script>
